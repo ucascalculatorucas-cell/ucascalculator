@@ -2,18 +2,18 @@
 
 import { useState } from "react";
 
-type SubjectOption =
-  | "general"
-  | "tariff-error"
-  | "business"
-  | "privacy";
+type SubjectOption = "general" | "tariff-error" | "business" | "privacy";
 
 export default function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState<SubjectOption>("general");
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"idle" | "sent">("idle");
+  const [website, setWebsite] = useState(""); // honeypot
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle"
+  );
+  const [error, setError] = useState("");
 
   if (status === "sent") {
     return (
@@ -42,8 +42,8 @@ export default function ContactForm() {
           Thank you for your message
         </h3>
         <p className="mt-2 text-sm leading-6 text-emerald-800 dark:text-emerald-200">
-          We have received your enquiry and will get back to you as soon as possible.
-          A confirmation has been noted on our end.
+          We have received your enquiry and will get back to you as soon as
+          possible.
         </p>
         <button
           type="button"
@@ -53,6 +53,8 @@ export default function ContactForm() {
             setEmail("");
             setSubject("general");
             setMessage("");
+            setWebsite("");
+            setError("");
           }}
           className="mt-6 inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-medium text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:bg-zinc-900 dark:text-emerald-200 dark:hover:bg-emerald-950/60"
         >
@@ -62,18 +64,67 @@ export default function ContactForm() {
     );
   }
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatus("sent");
+    setError("");
+    setStatus("sending");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, subject, message, website }),
+      });
+
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+
+      if (!res.ok || !data?.ok) {
+        setError(
+          data?.error ||
+            "Something went wrong. Please try again or email ucascalculatorucas@gmail.com."
+        );
+        setStatus("error");
+        return;
+      }
+
+      setStatus("sent");
+    } catch {
+      setError(
+        "Network error. Please try again or email ucascalculatorucas@gmail.com."
+      );
+      setStatus("error");
+    }
   };
+
+  const busy = status === "sending";
 
   return (
     <form
       onSubmit={handleSubmit}
       noValidate
       aria-labelledby="contact-form-heading"
-      className="space-y-6"
+      className="relative space-y-6"
     >
+      {/* Honeypot — hidden from users, bots often fill it */}
+      <div
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+      >
+        <label htmlFor="contact-website">Website</label>
+        <input
+          id="contact-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
+
       <div>
         <label
           htmlFor="contact-name"
@@ -92,7 +143,8 @@ export default function ContactForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Jane Doe"
-            className="block w-full rounded-lg border-0 bg-white px-4 py-3 text-sm text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 placeholder:text-zinc-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-700 dark:placeholder:text-zinc-500 dark:focus:ring-indigo-500"
+            disabled={busy}
+            className="block w-full rounded-lg border-0 bg-white px-4 py-3 text-sm text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 placeholder:text-zinc-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 disabled:opacity-60 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-700 dark:placeholder:text-zinc-500 dark:focus:ring-indigo-500"
           />
         </div>
       </div>
@@ -115,7 +167,8 @@ export default function ContactForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="jane@example.com"
-            className="block w-full rounded-lg border-0 bg-white px-4 py-3 text-sm text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 placeholder:text-zinc-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-700 dark:placeholder:text-zinc-500 dark:focus:ring-indigo-500"
+            disabled={busy}
+            className="block w-full rounded-lg border-0 bg-white px-4 py-3 text-sm text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 placeholder:text-zinc-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 disabled:opacity-60 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-700 dark:placeholder:text-zinc-500 dark:focus:ring-indigo-500"
           />
         </div>
       </div>
@@ -135,7 +188,8 @@ export default function ContactForm() {
             aria-required="true"
             value={subject}
             onChange={(e) => setSubject(e.target.value as SubjectOption)}
-            className="block w-full rounded-lg border-0 bg-white px-4 py-3 text-sm text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-700 dark:focus:ring-indigo-500"
+            disabled={busy}
+            className="block w-full rounded-lg border-0 bg-white px-4 py-3 text-sm text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 disabled:opacity-60 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-700 dark:focus:ring-indigo-500"
           >
             <option value="general">General Question</option>
             <option value="tariff-error">Tariff Error Report</option>
@@ -162,17 +216,28 @@ export default function ContactForm() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Tell us how we can help..."
-            className="block w-full resize-y rounded-lg border-0 bg-white px-4 py-3 text-sm text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 placeholder:text-zinc-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-700 dark:placeholder:text-zinc-500 dark:focus:ring-indigo-500"
+            disabled={busy}
+            className="block w-full resize-y rounded-lg border-0 bg-white px-4 py-3 text-sm text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 placeholder:text-zinc-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 disabled:opacity-60 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-700 dark:placeholder:text-zinc-500 dark:focus:ring-indigo-500"
           />
         </div>
       </div>
 
+      {error ? (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-200"
+        >
+          {error}
+        </p>
+      ) : null}
+
       <div>
         <button
           type="submit"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-colors hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:w-auto"
+          disabled={busy}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-colors hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
-          Send message
+          {busy ? "Sending..." : "Send message"}
         </button>
       </div>
     </form>

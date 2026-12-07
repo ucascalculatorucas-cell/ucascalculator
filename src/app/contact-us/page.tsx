@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 const HELP_TOPICS = [
   {
     title: "Tariff questions",
-    body: "Ask how a grade maps to UCAS points, how package sizes work for BTEC or T-Levels, or how to read a Scottish Band-1 / Band-2 split. We will point you to the relevant guide and table on this site.",
+    body: "Ask how a grade maps to UCAS points, how package sizes work for BTEC or T-Levels, or how Scottish Higher and Advanced Higher grades convert. We will point you to the relevant guide and table on this site.",
   },
   {
     title: "Correction reports",
@@ -203,7 +203,7 @@ export default function ContactPage() {
         </p>
         <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
           <li>Name the qualification exactly as shown on our page or in the official source.</li>
-          <li>State the grade string (for example D*D*D*, HL 6, or Higher A Band-2).</li>
+          <li>State the grade string (for example D*D*D*, HL 6, or Higher A).</li>
           <li>Tell us the points value currently shown on UCASCalculator.com.</li>
           <li>Tell us the points value you believe is correct.</li>
           <li>Include a link to the official source you used for the check.</li>

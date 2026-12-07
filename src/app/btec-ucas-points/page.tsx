@@ -3,6 +3,12 @@ import { socialMetadata } from "@/lib/seo";
 import Script from "next/script";
 import Link from "next/link";
 import { IconBTEC, IconCalculator, IconTable, IconALevel, IconScottish } from "@/components/icons";
+import {
+  BTEC_EXTENDED,
+  BTEC_DIPLOMA,
+  BTEC_SUBSIDIARY,
+  BTEC_CERTIFICATE,
+} from "@/data/tariff";
 
 export const metadata: Metadata = {
   title: "BTEC UCAS Points 2025/26 | All Four Size Lookup Tables",
@@ -42,7 +48,7 @@ const FAQ = [
   },
   {
     q: "Is BTEC DDD equal to A-Level AAA in UCAS points?",
-    a: "Yes — a BTEC National Extended Diploma at DDD is worth 144 UCAS points, exactly the same Tariff total as three linear A-Levels at AAA. Likewise D*D*D* Extended Diploma = 168 points = A*A*A*, MMM Extended Diploma = 120 points = BBB and PPP Extended Diploma = 96 points = CCC.",
+    a: "Yes — a BTEC National Extended Diploma at DDD is worth 144 UCAS points, exactly the same Tariff total as three linear A-Levels at AAA. Likewise D*D*D* Extended Diploma = 168 points = A*A*A*, MMM Extended Diploma = 96 points = CCC and PPP Extended Diploma = 48 points.",
   },
   {
     q: "Are BTEC QCF and BTEC RQF qualifications tariffed differently by UCAS?",
@@ -54,43 +60,50 @@ const FAQ = [
   },
 ];
 
-const btecExtended = [
-  { grade: "D*D*D*", points: 168, eq: "A*A*A* (max three A-Levels)" },
-  { grade: "D*D*D", points: 160, eq: "A*A*A" },
-  { grade: "D*DD", points: 152, eq: "A*AA" },
-  { grade: "DDD", points: 144, eq: "AAA" },
-  { grade: "DDM", points: 136, eq: "AAB" },
-  { grade: "DMM", points: 128, eq: "ABB" },
-  { grade: "MMM", points: 120, eq: "BBB" },
-  { grade: "MMP", points: 112, eq: "BBC (common clearing baseline)" },
-  { grade: "MPP", points: 104, eq: "BCC" },
-  { grade: "PPP", points: 96, eq: "CCC (foundation year standard)" },
-];
+const extendedEq: Record<string, string> = {
+  "D*D*D*": "A*A*A* (max three A-Levels)",
+  "D*D*D": "A*A*A",
+  "D*DD": "A*AA",
+  DDD: "AAA",
+  DDM: "ABB",
+  DMM: "BBC (common clearing baseline)",
+  MMM: "CCC (foundation year standard)",
+  MMP: "80 points — below CCC",
+  MPP: "64 points — foundation-year level",
+  PPP: "48 points — three A-Level E grades (EEE)",
+};
 
-const btecDiploma = [
-  { grade: "D*D*", points: 112, eq: "≈ BBC / Subsidiary D* + Subsidiary D*" },
-  { grade: "D*D", points: 104, eq: "≈ BCC" },
-  { grade: "DD", points: 96, eq: "≈ two A-Levels AA" },
-  { grade: "DM", points: 88, eq: "≈ AB two A-Levels" },
-  { grade: "MM", points: 80, eq: "≈ two A-Levels BB" },
-  { grade: "MP", points: 72, eq: "≈ two A-Levels BC" },
-  { grade: "PP", points: 64, eq: "≈ two A-Levels CC" },
-];
+const diplomaEq: Record<string, string> = {
+  "D*D*": "≈ BBC / Subsidiary D* + Subsidiary D*",
+  "D*D": "≈ BCC",
+  DD: "≈ two A-Levels AA",
+  DM: "≈ two A-Levels BB",
+  MM: "≈ two A-Levels CC",
+  MP: "≈ two A-Levels DD",
+  PP: "≈ two A-Levels EE",
+};
 
-const btecSubsidiary = [
-  { grade: "D*", points: 56, eq: "A-Level A*" },
-  { grade: "D", points: 48, eq: "A-Level A / Scottish Adv Higher B Band-1" },
-  { grade: "M", points: 40, eq: "A-Level B / IB HL 5" },
-  { grade: "P", points: 32, eq: "A-Level C / IB HL 4" },
-];
+const subsidiaryEq: Record<string, string> = {
+  "D*": "A-Level A* / Scottish Adv Higher A",
+  D: "A-Level A / Scottish Adv Higher B",
+  M: "A-Level C / IB HL 5 / Scottish Adv Higher D",
+  P: "A-Level E / EPQ C",
+};
 
-const btecCert = [
-  { grade: "D*", points: 28, eq: "≈ AS-Level A / EPQ A* / IB SL 7" },
-  { grade: "D", points: 24, eq: "≈ AS-Level A / EPQ A" },
-  { grade: "M", points: 20, eq: "≈ AS-Level B / EPQ B" },
-  { grade: "P", points: 16, eq: "≈ AS-Level C / A-Level E" },
-];
+const certEq: Record<string, string> = {
+  "D*": "≈ EPQ A* / IB SL 7",
+  D: "≈ EPQ A / IB SL 6",
+  M: "≈ EPQ C / IB SL 5",
+  P: "≈ EPQ E",
+};
 
+const withEq = (table: Record<string, number>, eq: Record<string, string>) =>
+  Object.entries(table).map(([grade, points]) => ({ grade, points, eq: eq[grade] ?? "" }));
+
+const btecExtended = withEq(BTEC_EXTENDED, extendedEq);
+const btecDiploma = withEq(BTEC_DIPLOMA, diplomaEq);
+const btecSubsidiary = withEq(BTEC_SUBSIDIARY, subsidiaryEq);
+const btecCert = withEq(BTEC_CERTIFICATE, certEq);
 function SizeTable({
   title,
   rows,
@@ -214,7 +227,7 @@ export default function BtecUcasPointsPage() {
             <strong>Short answer:</strong> A BTEC Subsidiary Diploma (one A-Level sized unit) at
             Distinction* is worth exactly the same 56 UCAS points as an A-Level A*. A BTEC
             Extended Diploma (three units) at D*D*D* equals 168 points, identical to A*A*A*, DDD
-            equals 144 = AAA, MMM equals 120 = BBB, PPP equals 96 = CCC. The BTEC Diploma (two
+            equals 144 = AAA, MMM equals 96 = CCC, PPP equals 48. The BTEC Diploma (two
             A-Level sized units) uses the same per-grade unit scale doubled.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -245,7 +258,7 @@ export default function BtecUcasPointsPage() {
               BTEC Nationals are offered in four standard sizes and the Tariff value scales
               proportionally with the number of A-Level sized units in each package. The unit
               letter grade (D*, D, M, P) always means the same per unit — D* = 56 points, D = 48,
-              M = 40, P = 32 — then multiply by the number of units in the package.
+              M = 32, P = 16 — then multiply by the number of units in the package.
             </p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
@@ -315,15 +328,16 @@ export default function BtecUcasPointsPage() {
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
               The Subsidiary Diploma is BTEC&apos;s direct one-to-one A-Level sized package, so
               the chart below shows how BTEC letter grades, A-Level letter grades and Scottish
-              Advanced Higher grades compare on the same 32–56 points scale.
+              Advanced Higher grades compare on the same 16–56 points scale.
             </p>
             <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
               <ul role="list" className="space-y-5">
                 {[
-                  { label: "BTEC D* / A-Level A* / Adv Higher A Band-1", bar: 100, points: 56, color: "from-fuchsia-600 via-pink-600 to-rose-600" },
-                  { label: "BTEC D / A-Level A / Adv Higher B Band-1", bar: 85, points: 48, color: "from-indigo-600 via-violet-600 to-fuchsia-600" },
-                  { label: "BTEC M / A-Level B / Adv Higher C Band-1", bar: 71, points: 40, color: "from-sky-600 via-blue-600 to-indigo-600" },
-                  { label: "BTEC P / A-Level C / Adv Higher D", bar: 57, points: 32, color: "from-emerald-600 via-teal-600 to-sky-600" },
+                  { label: "BTEC D* / A-Level A* / Adv Higher A", bar: 100, points: 56, color: "from-fuchsia-600 via-pink-600 to-rose-600" },
+                  { label: "BTEC D / A-Level A / Adv Higher B", bar: 85, points: 48, color: "from-indigo-600 via-violet-600 to-fuchsia-600" },
+                  { label: "A-Level B / Adv Higher C", bar: 71, points: 40, color: "from-sky-600 via-blue-600 to-indigo-600" },
+                  { label: "BTEC M / A-Level C / Adv Higher D", bar: 57, points: 32, color: "from-emerald-600 via-teal-600 to-sky-600" },
+                  { label: "BTEC P / A-Level E", bar: 28, points: 16, color: "from-rose-600 via-red-600 to-orange-600" },
                 ].map((row) => (
                   <li key={row.label}>
                     <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-zinc-700 dark:text-zinc-200">
@@ -395,7 +409,7 @@ export default function BtecUcasPointsPage() {
               >
                 <IconALevel size={24} className="text-indigo-600 dark:text-indigo-400" />
                 <h3 className="mt-3 text-base font-bold text-zinc-900 group-hover:text-indigo-600 dark:text-zinc-50 dark:group-hover:text-indigo-400">A-Level Guide</h3>
-                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">A* through E exact A-Level and AS half-scale values with grade-combination totals.</p>
+                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">A* through E exact A-Level and AS values with grade-combination totals.</p>
               </Link>
               <Link
                 href="/scottish-highers-ucas-points"
@@ -403,7 +417,7 @@ export default function BtecUcasPointsPage() {
               >
                 <IconScottish size={24} className="text-amber-600 dark:text-amber-400" />
                 <h3 className="mt-3 text-base font-bold text-zinc-900 group-hover:text-amber-600 dark:text-zinc-50 dark:group-hover:text-amber-400">Scottish Highers Guide</h3>
-                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">Full Band-1 and Band-2 split for Higher and Advanced Higher grades A through D.</p>
+                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">Whole-grade values for Higher and Advanced Higher grades A through D.</p>
               </Link>
               <Link
                 href="/access-epq-ucas-points"

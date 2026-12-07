@@ -12,6 +12,7 @@ import {
   IconIB,
   IconTLevel,
 } from "@/components/icons";
+import { ACCESS_TO_HE, EPQ } from "@/data/tariff";
 
 const DATE_PUBLISHED = "2026-08-19";
 const DATE_MODIFIED = "2026-08-20";
@@ -55,26 +56,38 @@ export const metadata: Metadata = {
   },
 };
 
-const accessRows = [
-  { combo: "45 Credits at Distinction", short: "45D", points: 144, alevel: "AAA (144)" },
-  { combo: "30 Distinction + 15 Merit", short: "30D 15M", points: 136, alevel: "AAB (136)" },
-  { combo: "24 Distinction + 21 Merit", short: "24D 21M", points: 130, alevel: "ABB- (130)" },
-  { combo: "15 Distinction + 30 Merit", short: "15D 30M", points: 122, alevel: "BBB+ (122)" },
-  { combo: "45 Credits at Merit", short: "45M", points: 108, alevel: "BCC- (108)" },
-  { combo: "30 Merit + 15 Pass", short: "30M 15P", points: 100, alevel: "CCC+ (100)" },
-  { combo: "15 Merit + 30 Pass", short: "15M 30P", points: 88, alevel: "CCD (88)" },
-  { combo: "45 Credits at Pass", short: "45P", points: 72, alevel: "DDD (72)" },
-];
+const accessMeta = [
+  { key: "45D", combo: "45 Credits at Distinction", short: "45D", alevel: "AAA (144)" },
+  { key: "30D15M", combo: "30 Distinction + 15 Merit", short: "30D 15M", alevel: "ABB (128)" },
+  { key: "24D21M", combo: "24 Distinction + 21 Merit", short: "24D 21M", alevel: "BBB+ (122)" },
+  { key: "15D30M", combo: "15 Distinction + 30 Merit", short: "15D 30M", alevel: "BBC (112)" },
+  { key: "45M", combo: "45 Credits at Merit", short: "45M", alevel: "CCC (96)" },
+  { key: "30M15P", combo: "30 Merit + 15 Pass", short: "30M 15P", alevel: "CDD (80)" },
+  { key: "15M30P", combo: "15 Merit + 30 Pass", short: "15M 30P", alevel: "DDE (64)" },
+  { key: "45P", combo: "45 Credits at Pass", short: "45P", alevel: "EEE (48)" },
+] as const;
 
-const epqRows = [
-  { grade: "A*", points: 28, alevel: "AS Level A (24) + bonus" },
-  { grade: "A", points: 24, alevel: "AS Level A (24)" },
-  { grade: "B", points: 20, alevel: "AS Level B (20)" },
-  { grade: "C", points: 16, alevel: "AS Level C (16) / A-Level E (16)" },
-  { grade: "D", points: 12, alevel: "AS Level D (12)" },
-  { grade: "E", points: 8, alevel: "AS Level E (8)" },
-];
+const accessRows = accessMeta.map((m) => ({
+  combo: m.combo,
+  short: m.short,
+  points: ACCESS_TO_HE[m.key],
+  alevel: m.alevel,
+}));
 
+const epqEq: Record<string, string> = {
+  "A*": "Above AS Level A (20)",
+  A: "Above AS Level A (20)",
+  B: "AS Level A (20)",
+  C: "AS Level B (16) / A-Level E (16)",
+  D: "AS Level C (12)",
+  E: "Above AS Level E (6)",
+};
+
+const epqRows = Object.entries(EPQ).map(([grade, points]) => ({
+  grade,
+  points,
+  alevel: epqEq[grade] ?? "",
+}));
 const faqs = [
   {
     q: "What is Access to HE 45 Distinctions worth in UCAS points?",
@@ -86,11 +99,11 @@ const faqs = [
   },
   {
     q: "How many UCAS points is an EPQ A grade?",
-    a: "An EPQ grade A = 24 UCAS Tariff points, exactly the same value as an AS Level A. An EPQ A* is worth 28 points, making it the highest-value single AS-sized Level 3 qualification outside A-Level/IB HL.",
+    a: "An EPQ grade A = 24 UCAS Tariff points, which is more than an AS Level A (20). An EPQ A* is worth 28 points, making it the highest-value single AS-sized Level 3 qualification outside A-Level/IB HL.",
   },
   {
     q: "Does a 30D 15M Access Diploma beat a BBC at A-Level?",
-    a: "Yes — 30 Distinctions + 15 Merits on Access to HE = 136 Tariff points, while BBC at A-Level = 112 points. Access 30D15M is actually equivalent to AAB (136 points), a full grade band higher than BBC.",
+    a: "Yes — 30 Distinctions + 15 Merits on Access to HE = 128 Tariff points, while BBC at A-Level = 112 points. Access 30D15M is equivalent to ABB (128 points), 16 points higher than BBC.",
   },
 ];
 
@@ -178,11 +191,11 @@ export default function AccessEpqGuidePage() {
           </p>
           <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
             <strong>Short answer:</strong> Access to HE 45 Distinctions = 144 UCAS points (exact AAA
-            A-Level equivalent). Access 45 Merits = 108 points, Access 45 Passes = 72 points. EPQ A*
+            A-Level equivalent). Access 45 Merits = 96 points, Access 45 Passes = 48 points. EPQ A*
             = 28 points (the highest AS-sized Level 3 value on the scale); EPQ A = 24 points,
-            same value as an AS-Level A. Northern Ireland Access diplomas use a separate scale not
-            listed here. Welsh Bacc Advanced Skills Challenge Certificate shares the EPQ 6-grade scale
-            (A* through E = 28 to 8 points exactly).
+            above an AS-Level A (20). Northern Ireland Access diplomas use a separate scale not
+            listed here. The Welsh Bacc Advanced Skills Challenge Certificate has its own
+            scale (A* through E = 56 to 16 points).
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -286,9 +299,9 @@ export default function AccessEpqGuidePage() {
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
               What Is a Distinction or A* Worth in EPQ UCAS Points? The EPQ uses a six-grade
-              A* to E scale identical in size to an AS Level, with A* EPQ actually worth 4 points
-              more than an AS A (28 vs 24). Welsh Bacc Advanced Skills Challenge Certificate uses
-              the exact same 28-to-8 point scale.
+              A* to E scale of AS-Level size, with A* EPQ worth 8 points more than an AS A (28 vs
+              20). The Welsh Bacc Advanced Skills Challenge Certificate has its own scale, from
+              56 points at A* down to 16 at E.
             </p>
             <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
@@ -360,68 +373,68 @@ export default function AccessEpqGuidePage() {
               </div>
               <div>
                 <div className="mb-2 flex items-center justify-between text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  <span>Access 30D 15M — 136 pts</span>
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= A-Level AAB</span>
+                  <span>Access 30D 15M — 128 pts</span>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= A-Level ABB</span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-violet-500 to-purple-500"
-                    style={{ width: `${(136 / 168) * 100}%` }}
+                    style={{ width: `${(128 / 168) * 100}%` }}
                   />
                 </div>
               </div>
               <div>
                 <div className="mb-2 flex items-center justify-between text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  <span>Access 24D 21M — 130 pts</span>
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= A-Level ABB–</span>
+                  <span>Access 24D 21M — 122 pts</span>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= A-Level BBB+</span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-violet-400 to-purple-500"
-                    style={{ width: `${(130 / 168) * 100}%` }}
-                  />
-                </div>
-              </div>
-              <div>
-                <div className="mb-2 flex items-center justify-between text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  <span>Access 15D 30M — 122 pts</span>
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= BBB+</span>
-                </div>
-                <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400"
                     style={{ width: `${(122 / 168) * 100}%` }}
                   />
                 </div>
               </div>
               <div>
                 <div className="mb-2 flex items-center justify-between text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  <span>Access 45M — 108 pts</span>
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= BCC–</span>
+                  <span>Access 15D 30M — 112 pts</span>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= BBC</span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400"
+                    style={{ width: `${(112 / 168) * 100}%` }}
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="mb-2 flex items-center justify-between text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                  <span>Access 45M — 96 pts</span>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= CCC</span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-violet-400 to-purple-400"
-                    style={{ width: `${(108 / 168) * 100}%` }}
+                    style={{ width: `${(96 / 168) * 100}%` }}
                   />
                 </div>
               </div>
               <div className="border-t border-zinc-100 pt-5 dark:border-zinc-800">
                 <div className="mb-2 flex items-center justify-between text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  <span>Access 45P — 72 pts</span>
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= DDD (foundation)</span>
+                  <span>Access 45P — 48 pts</span>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= EEE (foundation)</span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-violet-300 to-fuchsia-300"
-                    style={{ width: `${(72 / 168) * 100}%` }}
+                    style={{ width: `${(48 / 168) * 100}%` }}
                   />
                 </div>
               </div>
               <div>
                 <div className="mb-2 flex items-center justify-between text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                   <span>EPQ A* — 28 pts</span>
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">AS A + bonus</span>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">above AS A (20)</span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                   <div
@@ -433,7 +446,7 @@ export default function AccessEpqGuidePage() {
               <div>
                 <div className="mb-2 flex items-center justify-between text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                   <span>EPQ A — 24 pts</span>
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">= AS A exactly</span>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">above AS A (20)</span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                   <div
@@ -546,7 +559,7 @@ export default function AccessEpqGuidePage() {
                   Scottish Highers UCAS Points
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  Band-1 / Band-2 split for Higher and Advanced Higher.
+                  Whole-grade values for Higher and Advanced Higher.
                 </p>
               </Link>
               <Link
@@ -570,7 +583,7 @@ export default function AccessEpqGuidePage() {
                   IB UCAS Points
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  HL / SL grade-by-grade + EE-TOK core bonus matrix.
+                  HL / SL grade-by-grade + individual EE / TOK certificate points.
                 </p>
               </Link>
               <Link

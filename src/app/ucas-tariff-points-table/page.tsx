@@ -64,19 +64,19 @@ const FAQ = [
   },
   {
     q: "How do I read the UCAS Tariff points table correctly?",
-    a: "Every row in the table is one single combination of (qualification + grade) mapped to its UCAS points value. Filter by your qualification type using the pills above the table, type a grade letter (for example 'A*') or a points number (for example '56') into the search box to narrow to the rows you care about, then click any column header (Qualification, Grade, UCAS Points) to sort ascending or descending. The table includes full Band-1 / Band-2 granularity for Scottish Highers and Advanced Highers, which most generic UCAS tables omit entirely.",
+    a: "Every row in the table is one single combination of (qualification + grade) mapped to its UCAS points value. Filter by your qualification type using the pills above the table, type a grade letter (for example 'A*') or a points number (for example '56') into the search box to narrow to the rows you care about, then click any column header (Qualification, Grade, UCAS Points) to sort ascending or descending. The table lists whole-grade values (A to D) for both Scottish Highers and Scottish Advanced Highers.",
   },
   {
     q: "Are BTEC Nationals on the same 1:1 per-unit scale as A-Levels in the Tariff table?",
-    a: "Yes. The 2017 UCAS Tariff reform mapped BTEC National grade letters per A-Level-sized unit at exact 1:1 parity with A-Levels. BTEC Subsidiary Diploma D* = 56 points = A-Level A*, BTEC Subsidiary D = 48 points = A-Level A, BTEC Subsidiary M = 40 points = A-Level B, BTEC Subsidiary P = 32 points = A-Level C. The BTEC National Extended Diploma is sized as three A-Level equivalent units so D*D*D* Extended = 168 points = A*A*A*; the Diploma = two units; the 90-credit Certificate = half a unit. All four standard sizes are listed in the filterable table on this page.",
+    a: "Yes. The 2017 UCAS Tariff reform mapped BTEC National grade letters per A-Level-sized unit at exact 1:1 parity with A-Levels. BTEC Subsidiary Diploma D* = 56 points = A-Level A*, BTEC Subsidiary D = 48 points = A-Level A, BTEC Subsidiary M = 32 points = A-Level C, BTEC Subsidiary P = 16 points = A-Level E. The BTEC National Extended Diploma is sized as three A-Level equivalent units so D*D*D* Extended = 168 points = A*A*A*; the Diploma = two units; the 90-credit Certificate = half a unit. All four standard sizes are listed in the filterable table on this page.",
   },
   {
-    q: "Why does the Scottish Higher section have two values per grade letter (Band-1 and Band-2)?",
-    a: "Unlike A-Levels where every grade A is awarded the same Tariff value, the Scottish Qualifications Authority (SQA) publishes raw mark bands inside each Higher and Advanced Higher letter grade. UCAS recognises the band split by assigning different Tariff values. Higher A Band-1 = 36 points, Higher A Band-2 = 33 points; Higher B Band-1 = 30, B Band-2 = 28; Advanced Higher A Band-1 = 56 (A-Level A* equivalent), Advanced Higher A Band-2 = 52. The full granular split is included on every row of the searchable Scottish filters above — most generic UCAS tables collapse Scottish to a single letter and silently understate or overstate the true Tariff value by up to 3 points per grade.",
+    q: "How are Scottish Highers and Advanced Highers shown in the Tariff table?",
+    a: "Scottish Highers and Advanced Highers each have one Tariff value per grade letter, and the two levels use different scales. Higher: A = 33, B = 27, C = 21, D = 15 points. Advanced Higher: A = 56 (A-Level A* equivalent), B = 48, C = 40, D = 32 points. Make sure you read the Higher and Advanced Higher rows separately, because an Advanced Higher A is worth 23 more points than a Higher A.",
   },
   {
     q: "What are the maximum and minimum UCAS Tariff points in the 2025/26 table?",
-    a: "The smallest nonzero Tariff value currently listed in the official 2025/26 table for a common Level 3 qualification is 6 points (for example Core Maths E, Pre-U Short Course P3, Welsh Bacc Advanced Pass). The maximum single-qualification headline values on the 2017 reform scale are 168 points each for A*A*A* across three A-Levels, BTEC Extended Diploma D*D*D*, a T-Level Distinction*, 45 Distinctions on an Access to HE Diploma and an IB Diploma profile of three HL 7 + three SL 7 + 3 core bonus. The realistic ceiling for a typical three-A-Level-plus-EPQ applicant is approximately 196 Tariff points total (A*A*A* 168 + EPQ A* 28).",
+    a: "The smallest nonzero Tariff value currently listed in the official 2025/26 table for a common Level 3 qualification is 6 points (for example AS-Level E, Core Maths E, IB SL 3 or Pre-U Short Course P3). The maximum single-qualification headline values on the 2017 reform scale are 168 points each for A*A*A* across three A-Levels, BTEC Extended Diploma D*D*D* and a T-Level Distinction*; 45 Distinctions on an Access to HE Diploma is worth 144 points. The realistic ceiling for a typical three-A-Level-plus-EPQ applicant is approximately 196 Tariff points total (A*A*A* 168 + EPQ A* 28).",
   },
 ];
 
@@ -89,7 +89,7 @@ export default function UcasTariffTablePage() {
           "@type": "WebPage",
           name: "UCAS Tariff Points Table 2025/2026",
           description:
-            "Complete, searchable, sortable HTML UCAS Tariff table for 2025/26. A-Level, AS, BTEC Nationals (all sizes QCF and RQF), IB HL + SL + core, Scottish Higher and Adv Higher full Band split, T-Levels full and core, Access to HE D/M/P combinations, EPQ, Welsh Bacc, Irish Leaving Cert, Cambridge Pre-U, Core Maths and OCR Cambridge Technicals.",
+            "Complete, searchable, sortable HTML UCAS Tariff table for 2025/26. A-Level, AS, BTEC Nationals (all sizes QCF and RQF), IB HL + SL + EE/TOK, Scottish Higher and Adv Higher, T-Levels full and core, Access to HE D/M/P combinations, EPQ, Welsh Bacc, Irish Leaving Cert, Cambridge Pre-U, Core Maths and OCR Cambridge Technicals.",
           url: "https://ucascalculator.com/ucas-tariff-points-table",
           datePublished: DATE_PUBLISHED,
           dateModified: DATE_MODIFIED,
@@ -172,7 +172,7 @@ export default function UcasTariffTablePage() {
           <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
             <strong>Short answer:</strong> In the current scale an A-Level A* = 56 points, AAA =
             144 points, A*A*A* = 168 points; BTEC Extended D*D*D* also = 168 points; Scottish
-            Advanced Higher A Band-1 also = 56 points (same as A-Level A*). T-Level Distinction* =
+            Advanced Higher A also = 56 points (same as A-Level A*). T-Level Distinction* =
             168 points, Distinction = 144, Merit = 120, Pass = 96. Use the filters and sort
             controls on the full table below to drill into every published row.
           </p>
@@ -218,7 +218,7 @@ export default function UcasTariffTablePage() {
                   Icon: IconALevel,
                   title: "A-Level Family",
                   lines: [
-                    "A-Level A*→E (56→16), AS A→E half-scale",
+                    "A-Level A*→E (56→16), AS A→E (20→6, no A*)",
                     "Double Award, A-Level + AS combined variants",
                     "Same-subject stacking rule (larger only)",
                   ],
@@ -240,8 +240,8 @@ export default function UcasTariffTablePage() {
                   Icon: IconIB,
                   title: "IB Diploma Programme",
                   lines: [
-                    "HL 7→3, SL 7→3 with exact per-grade values",
-                    "Core EE + TOK bonus matrix 0→3 bonus points",
+                    "HL 7→3 (56→12), SL 7→3 (28→6) with exact per-grade values",
+                    "EE / TOK individual certificates A→E (12→4)",
                     "IBCP Reflective Project, Language Dev, CP Core",
                   ],
                   tint: "from-emerald-500 via-teal-500 to-emerald-500",
@@ -251,9 +251,9 @@ export default function UcasTariffTablePage() {
                   Icon: IconScottish,
                   title: "Scottish Highers + Adv. Higher",
                   lines: [
-                    "Full Band-1 / Band-2 split per grade letter",
-                    "Higher A-B1=36, A-B2=33, B-B1=30, B-B2=28",
-                    "Adv Higher A-B1=56, A-B2=52, B-B1=48, B-B2=44",
+                    "Whole-grade values for Higher and Adv Higher, A→D",
+                    "Higher A=33, B=27, C=21, D=15",
+                    "Adv Higher A=56, B=48, C=40, D=32",
                   ],
                   tint: "from-amber-500 via-orange-500 to-amber-500",
                   accent: "text-amber-600 dark:text-amber-400",
@@ -273,7 +273,7 @@ export default function UcasTariffTablePage() {
                   Icon: IconAccess,
                   title: "Access, EPQ, Wales, Ireland, Pre-U",
                   lines: [
-                    "Access 45-credit D/M/P 8 combinations (144→72)",
+                    "Access 45-credit D/M/P 8 combinations (144→48)",
                     "EPQ A*→E (28→8), Welsh Bacc Adv/Core Skills",
                     "Irish Leaving Cert H/O bands, Cambridge Pre-U",
                   ],
@@ -479,7 +479,7 @@ export default function UcasTariffTablePage() {
                   A-Level UCAS Points Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  A*→E exact Tariff, AS half-scale, resit and double-count rules, equivalence.
+                  A*→E exact Tariff, AS-Level values, resit and double-count rules, equivalence.
                 </p>
               </Link>
               <Link
@@ -504,8 +504,8 @@ export default function UcasTariffTablePage() {
                   IB UCAS Points Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  HL and SL grade-by-grade Tariff, EE + TOK core bonus matrix, IB bands to
-                  A-Level.
+                  HL and SL grade-by-grade Tariff, individual EE / TOK certificate points, IB
+                  to A-Level.
                 </p>
               </Link>
               <Link
@@ -520,7 +520,7 @@ export default function UcasTariffTablePage() {
                   Scottish Highers UCAS Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  Full Band-1 / Band-2 granular lookup for Higher &amp; Adv Higher grades A→D.
+                  Full whole-grade lookup for Higher &amp; Adv Higher grades A→D.
                 </p>
               </Link>
               <Link

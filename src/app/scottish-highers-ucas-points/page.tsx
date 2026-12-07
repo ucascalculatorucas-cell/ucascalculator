@@ -3,29 +3,30 @@ import { socialMetadata } from "@/lib/seo";
 import Script from "next/script";
 import Link from "next/link";
 import { IconScottish, IconCalculator, IconTable, IconALevel, IconIB } from "@/components/icons";
+import { SCOTTISH_HIGHER, SCOTTISH_ADVANCED_HIGHER } from "@/data/tariff";
 
 export const metadata: Metadata = {
-  title: "Scottish Highers UCAS Points | Band 1 and Band 2 Table",
+  title: "Scottish Highers UCAS Points | Higher and Advanced Higher Table",
   description:
-    "Scottish Higher and Advanced Higher UCAS points with Band 1 and Band 2 splits. Full SQA grade tables and A-Level equivalence for 2025 and 2026 university entry.",
+    "Scottish Higher and Advanced Higher UCAS points for grades A to D. Full SQA grade tables and A-Level equivalence for 2025 and 2026 university entry.",
   keywords: [
     "scottish highers ucas points",
     "scottish higher ucas points",
     "advanced higher ucas points",
-    "scottish band 1 vs band 2 ucas points",
+    "higher vs advanced higher ucas points",
     "sqa ucas points",
-    "higher a band 1 ucas points",
-    "advanced higher a band 1 ucas points",
+    "higher a ucas points",
+    "advanced higher a ucas points",
     "scottish 5 highers ucas points total",
     "sqa ucas tariff 2025",
-    "advanced higher ucas points b band 1",
+    "advanced higher ucas points b",
   ],
   metadataBase: new URL("https://ucascalculator.com"),
   alternates: { canonical: "/scottish-highers-ucas-points" },
   ...socialMetadata({
-    title: "Scottish Highers UCAS Points | Band 1 and Band 2 Table",
+    title: "Scottish Highers UCAS Points | Higher and Advanced Higher Table",
     description:
-      "Scottish Higher and Advanced Higher UCAS points with Band 1 and Band 2 splits. Full SQA grade tables and A-Level equivalence for 2025 and 2026 university entry.",
+      "Scottish Higher and Advanced Higher UCAS points for grades A to D. Full SQA grade tables and A-Level equivalence for 2025 and 2026 university entry.",
     path: "/scottish-highers-ucas-points",
   }),
   robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
@@ -36,43 +37,48 @@ const DATE_MODIFIED = "2026-08-20";
 
 const FAQ = [
   {
-    q: "Why do Scottish Highers have Band-1 and Band-2 UCAS points?",
-    a: "Scottish SQA publishes raw mark bands A1, A2, B1, B2, C1, C2, D for every Higher and Advanced Higher. UCAS mirrors this granular split by awarding different Tariff values for Band-1 and Band-2 of the same letter grade, unlike A-Levels which have one value per letter. A Higher A Band-1 = 36 points, A Band-2 = 33 points.",
+    q: "Do Scottish Highers have different UCAS points for sub-bands within a grade?",
+    a: "No. UCAS tariffs Scottish Highers and Advanced Highers by whole grade only, so every A at a given level is worth the same. Higher: A = 33, B = 27, C = 21, D = 15 points. Advanced Higher: A = 56, B = 48, C = 40, D = 32 points.",
   },
   {
-    q: "How many UCAS points is an Advanced Higher A Band-1?",
-    a: "An SQA Advanced Higher A Band-1 is worth exactly 56 UCAS Tariff points on the 2017 reform scale. This is the maximum value per single subject on the whole UCAS Tariff and equals an A-Level A*, IB HL 7 and BTEC Subsidiary D* on a 1:1 basis.",
+    q: "How many UCAS points is an Advanced Higher A?",
+    a: "An SQA Advanced Higher A is worth exactly 56 UCAS Tariff points on the 2017 reform scale. This is the maximum value per single subject on the whole UCAS Tariff and equals an A-Level A*, IB HL 7 and BTEC Subsidiary D* on a 1:1 basis.",
   },
   {
     q: "Is a Scottish Higher equivalent to an AS-Level or to an A-Level?",
-    a: "In UCAS Tariff size, a single Scottish Higher sits between AS and full A-Level. Higher A Band-1 = 36 points, which sits between AS-Level A = 24 points and A-Level B = 40 points. The standard Scottish progression for university is five Highers in S5, followed by Advanced Highers in S6 — an Advanced Higher is the direct A-Level size equivalent.",
+    a: "In UCAS Tariff size, a single Scottish Higher sits between AS and full A-Level. Higher A = 33 points, which is well above AS-Level A = 20 points and just above A-Level C = 32 points. The standard Scottish progression for university is five Highers in S5, followed by Advanced Highers in S6 — an Advanced Higher is the direct A-Level size equivalent.",
   },
   {
     q: "How does a typical five-Higher S5 profile convert to UCAS points?",
-    a: "A strong S5 five-Higher profile of AAAAA at Band-1 (for example) = 5 × 36 points = 180 points total; a mid-strong AABBB Band-1 profile ≈ 162 points; a common BBC/B profile ≈ 135–140 points. Add two Advanced Highers in S6 on top to reach competitive Russell Group point ranges around 240–280 points total.",
+    a: "A strong S5 five-Higher profile of AAAAA (for example) = 5 × 33 points = 165 points total; a mid-strong AABBB profile = 147 points; a common BBBBC profile = 129 points. Add two Advanced Highers in S6 on top (for example AA = 112 points) to reach competitive Russell Group point ranges around 240–280 points total.",
   },
 ];
 
-const higherRows = [
-  { grade: "A (Band 1)", a: "A1", points: 36, eq: "Sits between A-Level B (40) and A-Level C (32) — roughly A-Level B/C boundary." },
-  { grade: "A (Band 2)", a: "A2", points: 33, eq: "≈ A-Level C plus a 1-point uplift over a standard C at A-Level." },
-  { grade: "B (Band 1)", a: "B1", points: 30, eq: "A-Level C (32) minus two points." },
-  { grade: "B (Band 2)", a: "B2", points: 27, eq: "≈ AS-Level A (24) plus three points." },
-  { grade: "C (Band 1)", a: "C1", points: 24, eq: "AS-Level A exactly; EPQ A exactly; IB SL 6 exactly." },
-  { grade: "C (Band 2)", a: "C2", points: 21, eq: "Between AS-Level A (24) and AS-Level B (20)." },
-  { grade: "D", a: "D", points: 18, eq: "Approximately A-Level E (16) plus a two-point uplift." },
-];
+const higherEq: Record<string, string> = {
+  A: "Just above A-Level C (32); well above AS-Level A (20).",
+  B: "Between A-Level D (24) and A-Level C (32).",
+  C: "Just above AS-Level A (20); above A-Level E (16).",
+  D: "Just below A-Level E (16); above AS-Level D (10).",
+};
 
-const advancedRows = [
-  { grade: "A (Band 1)", a: "A1", points: 56, eq: "A-Level A* exactly; BTEC Subsidiary D* exactly; IB HL 7 exactly." },
-  { grade: "A (Band 2)", a: "A2", points: 52, eq: "Between A-Level A* (56) and A-Level A (48)." },
-  { grade: "B (Band 1)", a: "B1", points: 48, eq: "A-Level A exactly; BTEC Subsidiary D exactly; IB HL 6 exactly." },
-  { grade: "B (Band 2)", a: "B2", points: 44, eq: "Between A-Level A (48) and A-Level B (40)." },
-  { grade: "C (Band 1)", a: "C1", points: 40, eq: "A-Level B exactly; BTEC Subsidiary M exactly; IB HL 5 exactly." },
-  { grade: "C (Band 2)", a: "C2", points: 36, eq: "Higher A Band-1 exactly; mid-way A-Level B / C." },
-  { grade: "D", a: "D", points: 32, eq: "A-Level C exactly; BTEC Subsidiary P exactly; IB HL 4 exactly." },
-];
+const advancedEq: Record<string, string> = {
+  A: "A-Level A* exactly; BTEC Subsidiary D* exactly; IB HL 7 exactly.",
+  B: "A-Level A exactly; BTEC Subsidiary D exactly; IB HL 6 exactly.",
+  C: "A-Level B exactly.",
+  D: "A-Level C exactly; BTEC Subsidiary M exactly; IB HL 5 exactly.",
+};
 
+const higherRows = Object.entries(SCOTTISH_HIGHER).map(([grade, points]) => ({
+  grade,
+  points,
+  eq: higherEq[grade] ?? "",
+}));
+
+const advancedRows = Object.entries(SCOTTISH_ADVANCED_HIGHER).map(([grade, points]) => ({
+  grade,
+  points,
+  eq: advancedEq[grade] ?? "",
+}));
 export default function ScottishHighersPage() {
   return (
     <>
@@ -82,7 +88,7 @@ export default function ScottishHighersPage() {
           "@type": "WebPage",
           name: "Scottish Highers UCAS Points 2025/2026",
           description:
-            "Scottish SQA Higher and Advanced Higher Tariff points values with Band-1 / Band-2 granularity for grades A through D.",
+            "Scottish SQA Higher and Advanced Higher Tariff points values for grades A through D.",
           url: "https://ucascalculator.com/scottish-highers-ucas-points",
           datePublished: DATE_PUBLISHED,
           dateModified: DATE_MODIFIED,
@@ -91,7 +97,7 @@ export default function ScottishHighersPage() {
             { "@type": "Thing", "name": "Scottish Qualifications Authority (SQA)" },
             { "@type": "Thing", "name": "Scottish Higher" },
             { "@type": "Thing", "name": "Scottish Advanced Higher" },
-            { "@type": "Thing", "name": "SQA Band-1 and Band-2 sub-grades" },
+            { "@type": "Thing", "name": "SQA Higher and Advanced Higher grades A to D" },
           ],
         })}
       </Script>
@@ -128,17 +134,16 @@ export default function ScottishHighersPage() {
             Scottish Highers UCAS Points
           </h1>
           <p className="mt-4 text-base leading-7 text-zinc-600 dark:text-zinc-300">
-            Full UCAS Tariff tables for SQA Scottish Highers and Advanced Highers, including the
-            Band-1 and Band-2 sub-grade split that generic UK-wide UCAS calculators usually omit.
+            Full UCAS Tariff tables for SQA Scottish Highers and Advanced Highers.
             Exact grade-by-grade values for A through D with A-Level equivalence, S5 five-Higher
             profile totals and S6 Advanced Higher stacking guidance for 2025 and 2026 entry.
           </p>
           <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-            <strong>Short answer:</strong> A Scottish Advanced Higher A Band-1 = 56 points (the
-            maximum single-subject value, equal to A-Level A*); Higher A Band-1 = 36 points,
-            Higher B Band-1 = 30, Higher C Band-1 = 24. A typical S5 five-Higher profile of five
-            A Band-1 results = 180 Tariff points; adding two Advanced Highers A Band-1 = +112
-            points for a typical S5/S6 combined max of ~292 points.
+            <strong>Short answer:</strong> A Scottish Advanced Higher A = 56 points (the
+            maximum single-subject value, equal to A-Level A*); Higher A = 33 points,
+            Higher B = 27, Higher C = 21, Higher D = 15. A typical S5 five-Higher profile of five
+            A results = 165 Tariff points; adding two Advanced Highers at A = +112
+            points for a typical S5/S6 combined max of ~277 points.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -157,24 +162,21 @@ export default function ScottishHighersPage() {
         </header>
 
         <div className="space-y-12">
-          {/* Band split definition H2 */}
+          {/* Higher vs Advanced Higher definition H2 */}
           <section id="band-split" aria-labelledby="band-heading">
             <h2 id="band-heading" className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
-              Why Scottish Highers Have a Band-1 / Band-2 UCAS Tariff Split
+              How Scottish Highers and Advanced Highers Are Tariffed
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              Most UK Level 3 qualifications (A-Levels, BTEC, IB, T-Levels) publish one grade
-              letter per subject, so UCAS assigns one Tariff value per letter. Scottish SQA
-              instead publishes a raw band sub-structure within each letter grade: A1, A2, B1,
-              B2, C1, C2 and D. Because these bands represent real mark differences, UCAS maps
-              each one individually rather than merging them like most calculators do.
+              Like A-Levels, BTEC, IB and T-Levels, Scottish SQA qualifications are assigned one
+              UCAS Tariff value per grade letter. Highers and Advanced Highers each have their own
+              scale: a Higher A is worth 33 points while an Advanced Higher A is worth 56 points.
             </p>
             <div className="mt-5 overflow-hidden rounded-2xl border border-amber-200 bg-amber-50/60 p-5 text-sm leading-7 text-zinc-800 dark:border-amber-500/30 dark:bg-amber-500/5 dark:text-zinc-200">
-              <strong className="text-amber-800 dark:text-amber-300">Important caveat:</strong> If a
-              generic UCAS calculator shows Higher A = 36 points with no Band-1 / Band-2
-              distinction, it is using the top (Band-1) value as a shortcut and will
-              overestimate your Tariff by up to three points per Higher, or four points per
-              Advanced Higher, if your actual grade falls in Band-2.
+              <strong className="text-amber-800 dark:text-amber-300">Important caveat:</strong> Make
+              sure each Scottish qualification is entered at the right level. Counting an Advanced
+              Higher A (56) as a Higher A (33), or the other way round, changes your Tariff by 23
+              points for a single subject.
             </div>
           </section>
 
@@ -190,11 +192,10 @@ export default function ScottishHighersPage() {
             <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
                 <table className="min-w-full border-collapse text-sm">
-                  <caption className="sr-only">Scottish Higher to UCAS points, Band-1 and Band-2</caption>
+                  <caption className="sr-only">Scottish Higher to UCAS points</caption>
                   <thead className="bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50">
                     <tr>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">Higher grade</th>
-                      <th scope="col" className="px-5 py-3 text-left font-semibold">Raw band</th>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">UCAS points</th>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">A-Level / AS / EPQ equivalent</th>
                     </tr>
@@ -203,7 +204,6 @@ export default function ScottishHighersPage() {
                     {higherRows.map((r) => (
                       <tr key={r.grade + r.points} className="text-zinc-800 dark:text-zinc-100">
                         <td className="px-5 py-3 font-semibold tabular-nums">{r.grade}</td>
-                        <td className="px-5 py-3 tabular-nums text-zinc-600 dark:text-zinc-400">{r.a}</td>
                         <td className="px-5 py-3 tabular-nums">
                           <span className="inline-flex rounded-md bg-amber-50 px-2 py-1 font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
                             {r.points}
@@ -234,7 +234,6 @@ export default function ScottishHighersPage() {
                   <thead className="bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50">
                     <tr>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">Advanced Higher grade</th>
-                      <th scope="col" className="px-5 py-3 text-left font-semibold">Raw band</th>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">UCAS points</th>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">Direct equivalent</th>
                     </tr>
@@ -243,7 +242,6 @@ export default function ScottishHighersPage() {
                     {advancedRows.map((r) => (
                       <tr key={r.grade + r.points} className="text-zinc-800 dark:text-zinc-100">
                         <td className="px-5 py-3 font-semibold tabular-nums">{r.grade}</td>
-                        <td className="px-5 py-3 tabular-nums text-zinc-600 dark:text-zinc-400">{r.a}</td>
                         <td className="px-5 py-3 tabular-nums">
                           <span className="inline-flex rounded-md bg-orange-50 px-2 py-1 font-semibold text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">
                             {r.points}
@@ -264,22 +262,22 @@ export default function ScottishHighersPage() {
               Advanced Higher vs A-Level vs Higher Equivalence Chart
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              The bar chart below shows the single-subject 32–56 point range for Advanced Higher
-              Band-1 grades plotted next to the corresponding A-Level, IB HL and Higher A grades
+              The bar chart below shows the single-subject 15–56 point range for Advanced Higher
+              and Higher grades plotted next to the corresponding A-Level and IB HL grades
               so you can visualise the Scottish progression from Higher to Advanced Higher in the
               context of rUK A-Levels.
             </p>
             <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
               <ul role="list" className="space-y-5">
                 {[
-                  { label: "Adv Higher A Band-1 / A-Level A* / IB HL 7", bar: 100, points: 56, color: "from-orange-500 via-amber-500 to-yellow-500" },
-                  { label: "Adv Higher A Band-2", bar: 92, points: 52, color: "from-amber-500 via-yellow-500 to-emerald-500" },
-                  { label: "Adv Higher B Band-1 / A-Level A / IB HL 6", bar: 85, points: 48, color: "from-amber-500 via-orange-500 to-rose-500" },
-                  { label: "Adv Higher B Band-2", bar: 78, points: 44, color: "from-amber-500 via-orange-500 to-indigo-500" },
-                  { label: "Adv Higher C Band-1 / A-Level B / IB HL 5", bar: 71, points: 40, color: "from-amber-500 to-indigo-500" },
-                  { label: "Adv Higher C Band-2 / Higher A Band-1", bar: 64, points: 36, color: "from-indigo-500 to-violet-500" },
-                  { label: "Adv Higher D / A-Level C / Higher A Band-2", bar: 57, points: 32, color: "from-indigo-500 to-fuchsia-500" },
-                  { label: "Higher B Band-1", bar: 53, points: 30, color: "from-indigo-500 to-sky-500" },
+                  { label: "Adv Higher A / A-Level A* / IB HL 7", bar: 100, points: 56, color: "from-orange-500 via-amber-500 to-yellow-500" },
+                  { label: "Adv Higher B / A-Level A / IB HL 6", bar: 85, points: 48, color: "from-amber-500 via-orange-500 to-rose-500" },
+                  { label: "Adv Higher C / A-Level B", bar: 71, points: 40, color: "from-amber-500 to-indigo-500" },
+                  { label: "Higher A", bar: 59, points: 33, color: "from-indigo-500 to-violet-500" },
+                  { label: "Adv Higher D / A-Level C / IB HL 5", bar: 57, points: 32, color: "from-indigo-500 to-fuchsia-500" },
+                  { label: "Higher B", bar: 48, points: 27, color: "from-indigo-500 to-sky-500" },
+                  { label: "Higher C", bar: 38, points: 21, color: "from-sky-500 to-cyan-500" },
+                  { label: "Higher D", bar: 27, points: 15, color: "from-cyan-500 to-teal-500" },
                 ].map((row) => (
                   <li key={row.label}>
                     <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-zinc-700 dark:text-zinc-200">
@@ -304,19 +302,19 @@ export default function ScottishHighersPage() {
               The most common first-round Scottish application to a Scottish university is built
               on five Highers from S5, sometimes topped up by two Advanced Highers in S6 for
               rUK Russell Group or competitive degrees. Below are representative point totals for
-              realistic S5 combinations (all figures assume Band-1 results where applicable;
-              Band-2 results reduce each subject by the values in the grade table above).
+              realistic S5 combinations (each subject is worth the Higher grade value shown in
+              the table above).
             </p>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               {[
-                { profile: "5 × Higher A Band-1 (AAAAA)", total: 180, note: "Competitive for Medicine, Law, Oxbridge after Adv Highers", accent: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300" },
-                { profile: "5 × Higher AABB/B Band-1 (AABBB)", total: 162, note: "Very strong St Andrews / Edinburgh first-round profile", accent: "bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300" },
-                { profile: "5 × Higher BBC/B Band-1 (BBBBC)", total: 138, note: "Common clearing / mid-tariff Glasgow / Strathclyde baseline", accent: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300" },
+                { profile: "5 × Higher A (AAAAA)", total: 165, note: "Competitive for Medicine, Law, Oxbridge after Adv Highers", accent: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300" },
+                { profile: "5 × Higher AABBB", total: 147, note: "Very strong St Andrews / Edinburgh first-round profile", accent: "bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300" },
+                { profile: "5 × Higher BBBBC", total: 129, note: "Common clearing / mid-tariff Glasgow / Strathclyde baseline", accent: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300" },
               ].map((p) => (
                 <div key={p.profile} className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <div className={`p-4 text-sm font-semibold ${p.accent}`}>{p.profile}</div>
                   <div className="p-5">
-                    <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-400">Total S5 Tariff points (Band-1 only):</p>
+                    <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-400">Total S5 Tariff points:</p>
                     <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums text-zinc-900 dark:text-zinc-50">{p.total}</p>
                     <p className="mt-3 text-xs leading-6 text-zinc-600 dark:text-zinc-400">{p.note}</p>
                   </div>
@@ -357,7 +355,7 @@ export default function ScottishHighersPage() {
               >
                 <IconALevel size={24} className="text-indigo-600 dark:text-indigo-400" />
                 <h3 className="mt-3 text-base font-bold text-zinc-900 group-hover:text-indigo-600 dark:text-zinc-50 dark:group-hover:text-indigo-400">A-Level UCAS Points Guide</h3>
-                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">A* to E exact A-Level and AS half-scale values, direct 1:1 Advanced Higher equivalence.</p>
+                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">A* to E exact A-Level and AS values, direct 1:1 Advanced Higher equivalence.</p>
               </Link>
               <Link
                 href="/ib-ucas-points"
@@ -365,7 +363,7 @@ export default function ScottishHighersPage() {
               >
                 <IconIB size={24} className="text-emerald-600 dark:text-emerald-400" />
                 <h3 className="mt-3 text-base font-bold text-zinc-900 group-hover:text-emerald-600 dark:text-zinc-50 dark:group-hover:text-emerald-400">IB UCAS Points Guide</h3>
-                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">Higher Level, Standard Level and EE+TOK core bonus IB Diploma Tariff values for rUK study.</p>
+                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">Higher Level, Standard Level and individual EE / TOK certificate IB Tariff values for rUK study.</p>
               </Link>
               <Link
                 href="/access-epq-ucas-points"

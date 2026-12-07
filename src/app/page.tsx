@@ -81,7 +81,7 @@ const FAQ = [
   },
   {
     q: "Do BTEC Nationals count the same as A-Levels in the UCAS Tariff?",
-    a: "Yes, for direct grade-for-grade equivalence the scaling is identical where the qualification size matches. A BTEC National Extended Diploma (1080 GLH) counts as three A-Level sized units, so a D*D*D* Extended Diploma = 168 points — exactly the same as A*A*A* at A-Level. A BTEC National Diploma = two A-Level sized units, Subsidiary Diploma = one A-Level sized unit and the 90-credit Certificate = a half unit. Individual BTEC grade letters map 1:1 per unit: D* = 56, D = 48, M = 40, P = 32 per A-Level-sized unit. This 1:1 mapping was confirmed by the 2017 UCAS Tariff reform and still holds for the 2025 and 2026 application cycles.",
+    a: "Yes, for direct grade-for-grade equivalence the scaling is identical where the qualification size matches. A BTEC National Extended Diploma (1080 GLH) counts as three A-Level sized units, so a D*D*D* Extended Diploma = 168 points — exactly the same as A*A*A* at A-Level. A BTEC National Diploma = two A-Level sized units, Subsidiary Diploma = one A-Level sized unit and the 90-credit Certificate = a half unit. Individual BTEC grade letters map 1:1 per unit: D* = 56, D = 48, M = 32, P = 16 per A-Level-sized unit. This 1:1 mapping was confirmed by the 2017 UCAS Tariff reform and still holds for the 2025 and 2026 application cycles.",
   },
   {
     q: "What is the difference between the old UCAS Tariff (pre-2017) and the new one?",
@@ -89,19 +89,19 @@ const FAQ = [
   },
   {
     q: "What is 120 UCAS points, 112, 128 and 144 in A-Level grades?",
-    a: "Common Tariff thresholds and their closest three-A-Level equivalents in the 2017 reform scale are: 96 points = CCC; 104 points = BCC; 112 UCAS points = BBC (the widely quoted clearing baseline); 120 UCAS points = BBB; 128 UCAS points = ABB (typical mid-tariff course); 136 = AAB; 144 UCAS points = AAA (Russell Group baseline); 152 = A*AA; 160 = A*A*A; 168 UCAS points = A*A*A* (A-Level theoretical ceiling for three subjects). Equivalent BTEC Extended Diploma values are DDD = 112, DMM = 96, MMM = 80, D*D*D = 152, D*D*D* = 168.",
+    a: "Common Tariff thresholds and their closest three-A-Level equivalents in the 2017 reform scale are: 96 points = CCC; 104 points = BCC; 112 UCAS points = BBC (the widely quoted clearing baseline); 120 UCAS points = BBB; 128 UCAS points = ABB (typical mid-tariff course); 136 = AAB; 144 UCAS points = AAA (Russell Group baseline); 152 = A*AA; 160 = A*A*A; 168 UCAS points = A*A*A* (A-Level theoretical ceiling for three subjects). Equivalent BTEC Extended Diploma values are DDD = 144, DMM = 112, MMM = 96, D*D*D = 160, D*D*D* = 168.",
   },
   {
-    q: "Do Scottish Highers count differently — what does Band-1 vs Band-2 mean?",
-    a: "Yes, unlike A-Levels the UCAS Tariff splits every Scottish Higher and Advanced Higher grade into Band-1 and Band-2 sub-grades because SQA publishes raw mark bands. A Higher A Band-1 = 36 points, Higher A Band-2 = 33 points; Higher B Band-1 = 30 points, B Band-2 = 28 points. An Advanced Higher A Band-1 = 56 points (A-Level A* equivalent), Advanced Higher A Band-2 = 54 points; Advanced Higher B Band-1 = 48 points (A-Level A equivalent), B Band-2 = 45 points. Because almost every other UK qualification uses whole grades only, many generic UCAS calculators omit the Band-1 / Band-2 split entirely — UCASCalculator.com includes the full granular split for all four Higher plus Advanced Higher grade letters.",
+    q: "How many UCAS points are Scottish Highers and Advanced Highers worth?",
+    a: "Scottish Highers and Advanced Highers are tariffed by whole grade (there is no Band-based split). Higher: A = 33 points, B = 27, C = 21, D = 15. Advanced Higher: A = 56 points (the same as an A-Level A*), B = 48, C = 40, D = 32. Add the points for each qualification you hold to get your Tariff total, and check each university's course page because some only count Advanced Highers, or a specific combination of Highers and Advanced Highers, towards an offer.",
   },
   {
     q: "Does an EPQ or Welsh Baccalaureate count towards my UCAS Tariff offer?",
-    a: "An Extended Project Qualification (EPQ) is fully tariffed by UCAS: EPQ A* = 28, A = 24, B = 20, C = 16, D = 12, E = 8 points. The Welsh Baccalaureate Advanced Skills Challenge Certificate is also tariffed at A* = 28 down to E = 8 on the same per-grade scale as the EPQ. However, whether a university will accept an EPQ or Welsh Bacc towards a specific course offer is entirely at that university's discretion. Russell Group and high-tariff STEM courses frequently exclude EPQ points from their formal requirement, while mid-tariff, post-1992, humanities and clearing courses commonly accept it. Always check the individual course page on the university website before relying on EPQ contribution.",
+    a: "An Extended Project Qualification (EPQ) is fully tariffed by UCAS: EPQ A* = 28, A = 24, B = 20, C = 16, D = 12, E = 8 points. The Welsh Baccalaureate Advanced Skills Challenge Certificate is also tariffed, at A* = 56, A = 48, B = 40, C = 32, D = 24 and E = 16 points. However, whether a university will accept an EPQ or Welsh Bacc towards a specific course offer is entirely at that university's discretion. Russell Group and high-tariff STEM courses frequently exclude EPQ points from their formal requirement, while mid-tariff, post-1992, humanities and clearing courses commonly accept it. Always check the individual course page on the university website before relying on EPQ contribution.",
   },
   {
     q: "What are the typical UCAS Tariff points for clearing 2025 entry?",
-    a: "For UK undergraduate clearing 2025 and 2026 entry, the most commonly advertised lower-tariff thresholds cluster in the 96 to 112 UCAS points band. 112 points (BBC at A-Level or DMM / BTEC Extended Diploma MMM+ context dependant) is the headline clearing baseline widely cited across mid-tariff post-1992 universities. Competitive clearing courses or unfilled Russell Group vacancies may list 120 (BBB), 128 (ABB) or higher; foundation year and extended degree programmes frequently advertise 80 or 64 point entry thresholds. Clearing Tariff cut-offs vary day-by-day in August and are published directly by each university, not centrally by UCAS, so figures here are indicative only.",
+    a: "For UK undergraduate clearing 2025 and 2026 entry, the most commonly advertised lower-tariff thresholds cluster in the 96 to 112 UCAS points band. 112 points (BBC at A-Level or DMM at BTEC Extended Diploma level, depending on the course) is the headline clearing baseline widely cited across mid-tariff post-1992 universities. Competitive clearing courses or unfilled Russell Group vacancies may list 120 (BBB), 128 (ABB) or higher; foundation year and extended degree programmes frequently advertise 80 or 64 point entry thresholds. Clearing Tariff cut-offs vary day-by-day in August and are published directly by each university, not centrally by UCAS, so figures here are indicative only.",
   },
   {
     q: "Is there a maximum number of UCAS Tariff points universities accept?",
@@ -274,7 +274,7 @@ export default function Home() {
                 vocational, creative and graded qualifications, the Tariff converts each grade
                 into one common unit so 56 points means the same thing regardless of whether it
                 came from an A-Level A*, a BTEC D*, an IB HL grade 7 or a Scottish Advanced
-                Higher A Band-1.
+                Higher A.
               </p>
               <p className="mt-2.5 text-sm leading-7 text-zinc-700 sm:mt-3 sm:text-base dark:text-zinc-300">
                 The live calculator above computes your running Tariff total by summing each
@@ -328,8 +328,8 @@ export default function Home() {
                 the relevant qualifications are A-Levels and AS-Levels, BTEC National Extended
                 Diplomas / Diplomas / Subsidiary Diplomas / 90-credit Certificates (both QCF and
                 RQF versions), International Baccalaureate Diploma subjects at Higher Level and
-                Standard Level plus the EE and TOK core bonus points, Scottish Highers and
-                Advanced Highers (full Band-1 and Band-2 split), T-Levels overall grades, Access
+                Standard Level plus individually certificated EE and TOK points, Scottish Highers and
+                Advanced Highers (whole grades A to D), T-Levels overall grades, Access
                 to HE Diplomas counted by the number of Distinction, Merit and Pass units across
                 the mandatory 45 graded credits, the Extended Project Qualification (EPQ), the
                 Welsh Baccalaureate Advanced Skills Challenge Certificate, Core Maths, Cambridge
@@ -371,7 +371,7 @@ export default function Home() {
                   {
                     Icon: IconTarget,
                     title: "Note exact grades",
-                    body: "Predicted or achieved — include Band split (Scotland) and D/M/P count (Access).",
+                    body: "Predicted or achieved — include Higher vs Advanced Higher (Scotland) and D/M/P count (Access).",
                   },
                   {
                     Icon: IconSearch,
@@ -420,7 +420,7 @@ export default function Home() {
                     aria-hidden
                     className="absolute -left-6 top-2 h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400"
                   />
-                  <strong className="text-zinc-900 dark:text-zinc-50">Same-subject AS + A-Level double-count rule.</strong> UCAS only allows the larger of the two grades to contribute. If you sat Maths AS in Year 12 scoring B (20 points) and then continued Maths to full A-Level scoring B (40 points), only the 40-point A-Level B counts — you cannot stack both.
+                  <strong className="text-zinc-900 dark:text-zinc-50">Same-subject AS + A-Level double-count rule.</strong> UCAS only allows the larger of the two grades to contribute. If you sat Maths AS in Year 12 scoring B (16 points) and then continued Maths to full A-Level scoring B (40 points), only the 40-point A-Level B counts — you cannot stack both.
                 </li>
                 <li className="relative">
                   <span
@@ -441,14 +441,14 @@ export default function Home() {
                     aria-hidden
                     className="absolute -left-6 top-2 h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400"
                   />
-                  <strong className="text-zinc-900 dark:text-zinc-50">Scottish Band-1 and Band-2 are not the same.</strong> Unlike A-Level A grades which all share one value, Scottish Higher A and Advanced Higher A are split into Band-1 and Band-2 sub-grades with different Tariff values. The calculator on this page includes the full granular split.
+                  <strong className="text-zinc-900 dark:text-zinc-50">Scottish Highers and Advanced Highers have different values.</strong> A Higher A is worth 33 points while an Advanced Higher A is worth 56 points (the same as an A-Level A*), so always enter each Scottish qualification at the correct level. The calculator on this page includes both.
                 </li>
                 <li className="relative">
                   <span
                     aria-hidden
                     className="absolute -left-6 top-2 h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400"
                   />
-                  <strong className="text-zinc-900 dark:text-zinc-50">Access to HE Diplomas use a 45-graded-unit lookup, not a single letter.</strong> An Access Tariff value comes from counting how many of the 45 graded credits are Distinction, Merit or Pass — 45 D = 144 points max, 45 P = 72 points minimum. The calculator includes the full 91 possible D/M/P combinations.
+                  <strong className="text-zinc-900 dark:text-zinc-50">Access to HE Diplomas use a 45-graded-unit lookup, not a single letter.</strong> An Access Tariff value comes from counting how many of the 45 graded credits are Distinction, Merit or Pass — 45 D = 144 points max, 45 P = 48 points minimum. The calculator includes the full 91 possible D/M/P combinations.
                 </li>
               </ul>
             </section>
@@ -478,7 +478,7 @@ export default function Home() {
                     tint: "text-indigo-600 dark:text-indigo-400",
                     lines: [
                       "A* = 56 pts, A = 48, B = 40, C = 32, D = 24, E = 16",
-                      "AS counts at exactly half scale (A* 28, A 24, B 20, C 16, D 12, E 8)",
+                      "AS has its own scale (A 20, B 16, C 12, D 10, E 6 — no A*)",
                       "Same subject AS + full A-Level uses the larger value only",
                     ],
                     linkHref: "/a-level-ucas-points",
@@ -503,9 +503,9 @@ export default function Home() {
                     title: "IB HL & SL UCAS Points",
                     tint: "text-emerald-600 dark:text-emerald-400",
                     lines: [
-                      "HL grade 7 = 56 pts, HL 6 = 48, HL 5 = 40, HL 4 = 32",
-                      "SL grade 7 = 28 pts, SL 6 = 24, SL 5 = 20, SL 4 = 16",
-                      "Core EE + TOK bonus points (0 to 3) are fully tariffed",
+                      "HL grade 7 = 56 pts, HL 6 = 48, HL 5 = 32, HL 4 = 24",
+                      "SL grade 7 = 28 pts, SL 6 = 24, SL 5 = 16, SL 4 = 12",
+                      "EE and TOK certificated individually: A = 12, B = 10, C = 8, D = 6, E = 4",
                     ],
                     linkHref: "/ib-ucas-points",
                     linkLabel: "Open full IB guide →",
@@ -516,9 +516,9 @@ export default function Home() {
                     title: "Scottish Higher & Adv Higher UCAS Points",
                     tint: "text-amber-600 dark:text-amber-400",
                     lines: [
-                      "Advanced Higher A Band-1 = 56 pts (A-Level A* equivalent)",
-                      "Higher A Band-1 = 36 pts, Higher A Band-2 = 33 pts",
-                      "Full Band-1 / Band-2 granular split across A to D grades",
+                      "Advanced Higher A = 56 pts (A-Level A* equivalent), B = 48, C = 40, D = 32",
+                      "Higher A = 33 pts, B = 27, C = 21, D = 15",
+                      "Whole-grade values across A to D for both levels",
                     ],
                     linkHref: "/scottish-highers-ucas-points",
                     linkLabel: "Open full Scottish guide →",
@@ -542,7 +542,7 @@ export default function Home() {
                     title: "Access to HE & EPQ UCAS Points",
                     tint: "text-violet-600 dark:text-violet-400",
                     lines: [
-                      "Access 45 graded units ranges from 45D = 144 to 45P = 72 points",
+                      "Access 45 graded units ranges from 45D = 144 to 45P = 48 points",
                       "EPQ A* = 28, A = 24, B = 20, C = 16, D = 12, E = 8 points",
                       "EPQ / Welsh Bacc are excluded from some Russell Group offers",
                     ],
@@ -614,7 +614,7 @@ export default function Home() {
                 Hundreds of UCAS calculators exist across university sites, school intranets,
                 college prospectuses and third-party blogs. Most were built between 2015 and
                 2019 and were never systematically updated after the 2017 Tariff reform. Many
-                still mix old and new scale values, omit the Scottish Band-1 / Band-2 split,
+                still mix old and new scale values, use outdated Scottish Higher values,
                 treat all BTEC variants as the same size, restrict access behind email walls or
                 CAPTCHAs, or silently round Tariff values to the nearest 10. We built
                 UCASCalculator.com from scratch for the 2025 cycle with four editorial and
@@ -637,7 +637,7 @@ export default function Home() {
                   {
                     Icon: IconPuzzle,
                     title: "Every major qualification",
-                    body: "A-Level, AS-Level, all four BTEC National variants, IB HL + SL + Core, Scottish Higher & Adv Higher (Band split), T-Levels, Access to HE D/M/P combos, EPQ.",
+                    body: "A-Level, AS-Level, all four BTEC National variants, IB HL + SL + Core, Scottish Higher & Adv Higher, T-Levels, Access to HE D/M/P combos, EPQ.",
                     accent: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
                   },
                   {
@@ -746,7 +746,7 @@ export default function Home() {
                     Icon: IconALevel,
                     badge: "Guide",
                     title: "A-Level Tariff Points Lookup",
-                    desc: "Full A* through E grade table, AS half-scale, subject stacking rules and equivalence bars comparing A-Level grades directly to BTEC, IB, T-Level and Scottish.",
+                    desc: "Full A* through E grade table, AS-Level values, subject stacking rules and equivalence bars comparing A-Level grades directly to BTEC, IB, T-Level and Scottish.",
                     cta: "View A-Level guide →",
                     accent: "from-blue-600 to-sky-600",
                   },
@@ -764,7 +764,7 @@ export default function Home() {
                     Icon: IconIB,
                     badge: "Guide",
                     title: "IB HL & SL Tariff Points Lookup",
-                    desc: "HL and SL seven-grade lookup, Extended Essay and TOK core bonus point Tariff values, plus deep-dive IB profile-to-Tariff band mapping.",
+                    desc: "HL and SL seven-grade lookup, Extended Essay and TOK individual certificate Tariff values, plus deep-dive IB profile-to-Tariff band mapping.",
                     cta: "View IB guide →",
                     accent: "from-emerald-600 to-teal-600",
                   },
@@ -782,7 +782,7 @@ export default function Home() {
                     Icon: IconScottish,
                     badge: "Guide",
                     title: "Scottish Higher & Adv Higher Tariff",
-                    desc: "Full Band-1 and Band-2 granular lookup for Highers and Advanced Highers at grades A through D, with A-Level equivalence ranges listed on every row.",
+                    desc: "Full whole-grade lookup for Highers and Advanced Highers at grades A through D, with A-Level equivalence ranges listed on every row.",
                     cta: "View Scottish guide →",
                     accent: "from-amber-600 to-orange-600",
                   },
@@ -925,7 +925,7 @@ export default function Home() {
               <p className="mt-3 text-sm leading-7 text-zinc-700 sm:mt-4 sm:text-base dark:text-zinc-300">
                 These are the nine most commonly searched questions about UCAS Tariff points,
                 covering A-Level conversions, BTEC equivalence, old versus new scale differences,
-                EPQ counting, Scottish sub-grades and typical clearing thresholds for the current
+                EPQ counting, Scottish Highers and typical clearing thresholds for the current
                 2025 and 2026 application cycles. Each question and answer is also published as
                 structured FAQPage data so the content is fully readable by search engines and
                 answer-focused interfaces.
@@ -968,8 +968,8 @@ export default function Home() {
               <p className="mt-2.5 max-w-2xl text-xs leading-7 text-white/90 sm:mt-3 sm:text-sm">
                 Jump back to the live calculator at the top of the page and start adding your
                 qualifications. For grade-by-grade lookup tables, visual equivalence charts, the
-                full HTML Tariff table, Access D/M/P combinations and the complete Scottish Band
-                split, open the dedicated UCAS Tariff guide or the full sortable Tariff table.
+                full HTML Tariff table, Access D/M/P combinations and the full Scottish Higher and Advanced Higher
+                grades, open the dedicated UCAS Tariff guide or the full sortable Tariff table.
               </p>
               <div className="mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:gap-3">
                 <Link

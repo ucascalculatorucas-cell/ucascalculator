@@ -193,7 +193,7 @@ export default function AboutUsPage() {
                   , which covers A-Levels, AS-Levels, BTEC Nationals (all four sizes:
                   Certificate, Subsidiary, Diploma, Extended Diploma), IB Diploma Programme
                   (Higher Level, Standard Level and core), T-Levels, Scottish Highers and
-                  Advanced Highers (both Band 1 and Band 2), Access to HE Diplomas, EPQs,
+                  Advanced Highers, Access to HE Diplomas, EPQs,
                   Welsh Baccalaureate, Cambridge Pre-U, and Irish Leaving Certificate.
                 </p>
               </div>
@@ -255,7 +255,7 @@ export default function AboutUsPage() {
                 open evenings and found that 18 per cent of the totals parents and students
                 had brought with them were wrong — almost all because of a site that did not
                 distinguish between BTEC sizes, counted AS on top of A-Level incorrectly, or
-                used Scottish Highers Band 2 values when the applicant was on Band 1.
+                used outdated Scottish Higher values that no longer match the official Tariff.
               </p>
               <p>
                 We decided that if three of us sitting around a Bloomsbury coffee shop table

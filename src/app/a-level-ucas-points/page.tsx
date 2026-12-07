@@ -3,6 +3,7 @@ import { socialMetadata } from "@/lib/seo";
 import Script from "next/script";
 import Link from "next/link";
 import { IconALevel, IconCalculator, IconTable, IconBTEC, IconIB } from "@/components/icons";
+import { A_LEVEL, AS_LEVEL } from "@/data/tariff";
 
 export const metadata: Metadata = {
   title: "A-Level UCAS Points 2025/26 | Full Grade Lookup Table",
@@ -54,22 +55,18 @@ const FAQ = [
   },
 ];
 
-const aLevelRows = [
-  { grade: "A*", points: 56, aLabel: "A*A*A*", aPoints: 168 },
-  { grade: "A", points: 48, aLabel: "AAA", aPoints: 144 },
-  { grade: "B", points: 40, aLabel: "BBB", aPoints: 120 },
-  { grade: "C", points: 32, aLabel: "CCC", aPoints: 96 },
-  { grade: "D", points: 24, aLabel: "DDD", aPoints: 72 },
-  { grade: "E", points: 16, aLabel: "EEE", aPoints: 48 },
-];
+const aLevelRows = Object.entries(A_LEVEL).map(([grade, points]) => ({
+  grade,
+  points,
+  aLabel: grade.repeat(3),
+  aPoints: points * 3,
+}));
 
-const asLevelRows = [
-  { grade: "A", points: 24 },
-  { grade: "B", points: 20 },
-  { grade: "C", points: 16 },
-  { grade: "D", points: 12 },
-  { grade: "E", points: 8 },
-];
+const asLevelRows = Object.entries(AS_LEVEL).map(([grade, points]) => ({
+  grade,
+  points,
+  aLevelPoints: A_LEVEL[grade],
+}));
 
 export default function ALevelUcasPointsPage() {
   return (
@@ -130,15 +127,15 @@ export default function ALevelUcasPointsPage() {
           </h1>
           <p className="mt-4 text-base leading-7 text-zinc-600 dark:text-zinc-300">
             The official 2017-reform UCAS Tariff values for GCE A-Levels and AS-Levels for the
-            2025 and 2026 application cycles. Exact grade-by-grade lookup table, half-scale
-            AS-Level points, visual A-Level equivalence charts across BTEC and IB, and the
+            2025 and 2026 application cycles. Exact grade-by-grade lookup table, AS-Level
+            points, visual A-Level equivalence charts across BTEC and IB, and the
             counting rules most applicants get wrong.
           </p>
           <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
             <strong>Short answer:</strong> A-Level UCAS points range from 16 for a grade E up to
             56 for an A*, per subject. A typical three-A-Level offer of AAA equals 144 points on
             the current scale, A*A*A* equals 168 points, ABB equals 128 points and BBC equals
-            112 points. AS-Levels are tariffed at exactly half the A-Level scale and can be
+            112 points. AS-Levels have their own scale (A = 20, B = 16, C = 12, D = 10, E = 6; no A*) and can be
             stacked with full A-Levels only in different subjects.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -217,11 +214,11 @@ export default function ALevelUcasPointsPage() {
               id="as-heading"
               className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50"
             >
-              AS-Level UCAS Points (Half-Scale)
+              AS-Level UCAS Points
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              AS-Levels are tariffed at exactly 50% of the corresponding full A-Level value —
-              compare grade A AS (24) against grade A A-Level (48) to confirm. AS results can be
+              AS-Levels have their own Tariff scale and there is no A* at AS — grade A AS is
+              worth 20 points against 48 for grade A at full A-Level. AS results can be
               counted towards the Tariff alongside A-Levels only if the subjects are different.
             </p>
             <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -236,7 +233,7 @@ export default function ALevelUcasPointsPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                    {asLevelRows.map((r, i) => (
+                    {asLevelRows.map((r) => (
                       <tr key={r.grade} className="text-zinc-800 dark:text-zinc-100">
                         <td className="px-5 py-3 font-semibold tabular-nums">{r.grade}</td>
                         <td className="px-5 py-3 tabular-nums">
@@ -245,8 +242,8 @@ export default function ALevelUcasPointsPage() {
                           </span>
                         </td>
                         <td className="px-5 py-3 text-zinc-600 dark:text-zinc-400">
-                          Matches A-Level {aLevelRows[i + 1]?.grade} = {aLevelRows[i + 1]?.points}
-                          &nbsp;(roughly one grade lower when converting AS to full)
+                          Full A-Level {r.grade} = {r.aLevelPoints}
+                          &nbsp;(the larger value counts if both are held in the same subject)
                         </td>
                       </tr>
                     ))}
@@ -273,12 +270,12 @@ export default function ALevelUcasPointsPage() {
               <ul role="list" className="space-y-5">
                 {[
                   { label: "A-Level A*", bar: 100, points: 56, color: "from-indigo-500 to-violet-600" },
-                  { label: "BTEC Subsidiary D* / IB HL 7", bar: 100, points: 56, color: "from-fuchsia-500 to-pink-600" },
-                  { label: "A-Level A / BTEC D / Adv Higher A Band-1 / IB HL 6", bar: 85, points: 48, color: "from-indigo-500 to-blue-600" },
-                  { label: "A-Level B / BTEC M / IB HL 5", bar: 71, points: 40, color: "from-sky-500 to-blue-600" },
-                  { label: "A-Level C / BTEC P / IB HL 4", bar: 57, points: 32, color: "from-emerald-500 to-teal-600" },
-                  { label: "A-Level D / Higher A Band-2", bar: 42, points: 24, color: "from-amber-500 to-orange-600" },
-                  { label: "A-Level E / EPQ C", bar: 28, points: 16, color: "from-rose-500 to-red-600" },
+                  { label: "BTEC Subsidiary D* / IB HL 7 / Adv Higher A", bar: 100, points: 56, color: "from-fuchsia-500 to-pink-600" },
+                  { label: "A-Level A / BTEC D / Adv Higher B / IB HL 6", bar: 85, points: 48, color: "from-indigo-500 to-blue-600" },
+                  { label: "A-Level B / Adv Higher C", bar: 71, points: 40, color: "from-sky-500 to-blue-600" },
+                  { label: "A-Level C / BTEC M / IB HL 5 / Adv Higher D", bar: 57, points: 32, color: "from-emerald-500 to-teal-600" },
+                  { label: "A-Level D / IB HL 4", bar: 42, points: 24, color: "from-amber-500 to-orange-600" },
+                  { label: "A-Level E / BTEC P / EPQ C", bar: 28, points: 16, color: "from-rose-500 to-red-600" },
                 ].map((row) => (
                   <li key={row.label}>
                     <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-zinc-700 dark:text-zinc-200">
@@ -325,7 +322,7 @@ export default function ALevelUcasPointsPage() {
             <ul role="list" className="mt-3 space-y-2.5 pl-6 text-base leading-7 text-zinc-700 dark:text-zinc-300">
               <li className="relative">
                 <span aria-hidden className="absolute -left-6 top-2 h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400" />
-                <strong className="text-zinc-900 dark:text-zinc-50">Same subject AS + full A-Level:</strong> UCAS takes the larger value only. If AS Maths B (20) becomes full A-Level Maths B (40), only the 40-point result counts — not both added together.
+                <strong className="text-zinc-900 dark:text-zinc-50">Same subject AS + full A-Level:</strong> UCAS takes the larger value only. If AS Maths B (16) becomes full A-Level Maths B (40), only the 40-point result counts — not both added together.
               </li>
               <li className="relative">
                 <span aria-hidden className="absolute -left-6 top-2 h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400" />
@@ -407,8 +404,8 @@ export default function ALevelUcasPointsPage() {
                   IB UCAS Points Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  IB Higher and Standard Level grade-by-grade Tariff values, plus the 0–3 core
-                  bonus for EE and TOK.
+                  IB Higher and Standard Level grade-by-grade Tariff values, plus individual
+                  EE and TOK certificate points.
                 </p>
               </Link>
               <Link

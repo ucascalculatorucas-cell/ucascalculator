@@ -50,7 +50,7 @@ const TLEVEL_CORE_ROWS = [
   { grade: "Distinction", gradeShort: "D", pts: 72, eq: "AS + AS equivalent" },
   { grade: "Merit", gradeShort: "M", pts: 60, eq: "Mid AS-level combined value" },
   { grade: "Pass (C or above)", gradeShort: "P C+", pts: 48, eq: "Exactly one A-Level grade A" },
-  { grade: "Pass (below C)", gradeShort: "Near P", pts: 36, eq: "Scottish Higher A Band-1 equivalent" },
+  { grade: "Pass (below C)", gradeShort: "Near P", pts: 36, eq: "Just above Scottish Higher A (33)" },
   { grade: "Unclassified", gradeShort: "U", pts: 0, eq: "No Tariff value awarded" },
 ];
 
@@ -77,7 +77,7 @@ const FAQ = [
   },
   {
     q: "What is a T-Level worth compared to BTEC Extended Diploma?",
-    a: "A T-Level and a BTEC National Extended Diploma are both sized as three A-Level units on the UCAS Tariff, so the grade-to-grade mapping is identical: T-Level Distinction* = BTEC D*D*D* = 168 points; T-Level Distinction = BTEC DDD = 144 points; T-Level Merit = BTEC MMM = 120 points; T-Level Pass C+ = BTEC PPP = 96 points. The main structural difference: T-Levels award one single overall grade, while a BTEC Extended Diploma combines three per-unit grades.",
+    a: "A T-Level and a BTEC National Extended Diploma are both sized as three A-Level units on the UCAS Tariff, so the top grades map directly: T-Level Distinction* = BTEC D*D*D* = 168 points; T-Level Distinction = BTEC DDD = 144 points; T-Level Merit = 120 points (between BTEC DDM = 128 and DMM = 112); T-Level Pass C+ = BTEC MMM = 96 points. The main structural difference: T-Levels award one single overall grade, while a BTEC Extended Diploma combines three per-unit grades.",
   },
   {
     q: "How do T-Levels compare to A-Levels in size and Tariff value?",
@@ -275,8 +275,8 @@ export default function TLevelUcasPointsPage() {
               {[
                 { name: "T-Level D* · A*A*A* · BTEC D*D*D*", pts: 168, color: "from-rose-500 to-orange-500" },
                 { name: "T-Level D · AAA · BTEC DDD · IB HL 7,7,6", pts: 144, color: "from-indigo-500 to-violet-500" },
-                { name: "T-Level M · BBB · BTEC MMM", pts: 120, color: "from-emerald-500 to-teal-500" },
-                { name: "T-Level Pass (C+) · CCC · BTEC PPP", pts: 96, color: "from-sky-500 to-blue-500" },
+                { name: "T-Level M · BBB", pts: 120, color: "from-emerald-500 to-teal-500" },
+                { name: "T-Level Pass (C+) · CCC · BTEC MMM", pts: 96, color: "from-sky-500 to-blue-500" },
                 { name: "T-Level Pass (below C) · Near Pass", pts: 72, color: "from-zinc-500 to-zinc-400" },
               ].map((row) => {
                 const pct = Math.round((row.pts / 168) * 100);
@@ -344,7 +344,7 @@ export default function TLevelUcasPointsPage() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-zinc-900 group-hover:text-indigo-600 dark:text-zinc-50 dark:group-hover:text-indigo-300">A-Level UCAS Points Guide →</h3>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">Benchmark individual A-Level grades against T-Level totals, including full AS-Level half-scale and reform-2017 rules.</p>
+                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">Benchmark individual A-Level grades against T-Level totals, including full AS-Level values and reform-2017 rules.</p>
               </div>
             </Link>
           </div>
