@@ -1,20 +1,7 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/pageMeta";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Cookies Policy | How This UCAS Tariff Site Uses Them",
-  description:
-    "Learn how this UCAS Tariff site uses essential, analytics and advertising cookies, what choices you have, and how to manage or delete cookies in your browser.",
-  metadataBase: new URL("https://ucascalculator.com"),
-  alternates: { canonical: "/cookies-policy" },
-  ...socialMetadata({
-    title: "Cookies Policy | How This UCAS Tariff Site Uses Them",
-    description:
-      "Learn how this UCAS Tariff site uses essential, analytics and advertising cookies, what choices you have, and how to manage or delete cookies in your browser.",
-    path: "/cookies-policy",
-  }),
-};
+export const metadata = pageMetadata("/cookies-policy");
 
 const LAST_UPDATED = "4 October 2026";
 

@@ -1,87 +1,37 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { QUALIFICATIONS, QualificationKey } from "@/lib/ucasTariff";
+import { CURRENT_CYCLE } from "@/data/tariff";
+import { QUALIFICATION_LIST } from "@/lib/ucasTariff";
+import { UniversitiesDecideNote } from "@/components/UniversitiesDecideNote";
 import { IconSearch, QualIcon } from "@/components/icons";
 
-type Row = {
-  qual: string;
-  qualShort: string;
-  icon: string;
-  grade: string;
-  points: number;
-  qualKey: QualificationKey;
-};
+const ALL_ROWS = QUALIFICATION_LIST.flatMap((q) =>
+  q.grades.map((g) => ({ qual: q.name, qualKey: q.key, grade: g.label, points: g.points }))
+);
 
-function buildRows(): Row[] {
-  const rows: Row[] = [];
-  (Object.values(QUALIFICATIONS) as typeof QUALIFICATIONS[QualificationKey][]).forEach((q) => {
-    if (!q.available) return;
-    q.grades.forEach((g) => {
-      rows.push({
-        qual: q.name,
-        qualShort: q.shortName,
-        icon: q.icon,
-        grade: g.label,
-        points: g.points,
-        qualKey: q.key,
-      });
-    });
-  });
-  return rows;
-}
-
-const FILTERS: { key: "all" | QualificationKey; label: string }[] = [
+const FILTERS = [
   { key: "all", label: "All qualifications" },
-  { key: "a-level", label: "A-Level" },
-  { key: "a-level-double", label: "A-Level Double Award" },
-  { key: "a-level-with-as", label: "A-Level + AS add." },
-  { key: "as-level", label: "AS-Level" },
-  { key: "as-level-double", label: "AS Double" },
-  { key: "epq", label: "EPQ (Extended Project)" },
-  { key: "t-level-full", label: "Full T-Level" },
-  { key: "t-level-component", label: "T-Level Core partial" },
-  { key: "t-level", label: "T-Level (old key)" },
-  { key: "btec-national-extdiploma", label: "BTEC Nat Ext. Dip (RQF)" },
-  { key: "btec-national-diploma", label: "BTEC Nat Dip (RQF)" },
-  { key: "btec-national-extcert", label: "BTEC Nat ExtCert (RQF)" },
-  { key: "btec-national-founddiploma", label: "BTEC Found Dip (RQF)" },
-  { key: "btec-qcf-extended-diploma", label: "BTEC Ext Dip (QCF)" },
-  { key: "btec-extended", label: "BTEC Ext. Dip." },
-  { key: "btec-diploma", label: "BTEC Diploma" },
-  { key: "btec-subsidiary", label: "BTEC Sub. Dip." },
-  { key: "btec-certificate", label: "BTEC Certificate" },
-  { key: "core-maths", label: "Core Maths" },
-  { key: "ib", label: "IB (HL/SL)" },
-  { key: "scottish-higher", label: "Scottish Higher" },
-  { key: "scottish-advanced-higher", label: "Scottish Adv. Higher" },
-  { key: "access-to-he", label: "Access to HE" },
-  { key: "access-to-he-ni", label: "NI Access" },
-  { key: "cambridge-pre-u", label: "Pre-U Diploma" },
-  { key: "cambridge-pre-u-principal", label: "Pre-U Principal Subj" },
-  { key: "irish-leaving-cert", label: "Irish Leaving Cert" },
-  { key: "welsh-bacc-advanced-diploma", label: "Welsh Bacc Adv Dip" },
+  ...QUALIFICATION_LIST.map((q) => ({ key: q.key, label: q.name })),
 ];
 
 type SortKey = "qual" | "grade" | "points";
 type SortDir = "asc" | "desc";
 
 export function FullTariffTable() {
-  const allRows = useMemo(() => buildRows(), []);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
+  const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("points");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
   const rows = useMemo(() => {
-    let r = allRows;
+    let r = ALL_ROWS;
     if (filter !== "all") r = r.filter((x) => x.qualKey === filter);
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       r = r.filter(
         (x) =>
           x.qual.toLowerCase().includes(q) ||
-          x.qualShort.toLowerCase().includes(q) ||
           x.grade.toLowerCase().includes(q) ||
           String(x.points).includes(q)
       );
@@ -94,7 +44,7 @@ export function FullTariffTable() {
       return sortDir === "asc" ? cmp : -cmp;
     });
     return sorted;
-  }, [allRows, filter, query, sortKey, sortDir]);
+  }, [filter, query, sortKey, sortDir]);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) {
@@ -111,12 +61,11 @@ export function FullTariffTable() {
         id="table-heading"
         className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50"
       >
-        Full UCAS Tariff Points Table 2025/2026
+        Full UCAS Tariff Points Table, {CURRENT_CYCLE}
       </h2>
       <p className="mt-4 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-        The complete, structured Tariff table for every major Level 3 qualification used in the
-        2025–2026 cycle and beyond. Filter by qualification type, search by grade or exact points
-        number, and click any column header to sort ascending or descending.
+        Every qualification and grade our calculator uses, one row each. Filter by qualification,
+        search by grade or exact points, and click any column header to sort.
       </p>
 
       <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-5 dark:border-zinc-800 dark:bg-zinc-900">
@@ -138,7 +87,7 @@ export function FullTariffTable() {
               </button>
             ))}
           </div>
-          <label className="relative w-full sm:w-64">
+          <label className="relative w-full shrink-0 sm:w-64">
             <span className="sr-only">Search table</span>
             <input
               type="search"
@@ -157,7 +106,7 @@ export function FullTariffTable() {
           <div className="overflow-x-auto">
             <table className="min-w-full border-collapse text-sm">
               <caption className="sr-only">
-                Complete UCAS Tariff Points Table 2025/2026 — sorted by{" "}
+                UCAS Tariff points table, {CURRENT_CYCLE}, sorted by{" "}
                 {sortKey === "points"
                   ? "points"
                   : sortKey === "qual"
@@ -236,9 +185,9 @@ export function FullTariffTable() {
                     </td>
                   </tr>
                 ) : (
-                  rows.map((r, idx) => (
+                  rows.map((r) => (
                     <tr
-                      key={`${r.qualKey}-${r.grade}-${idx}`}
+                      key={`${r.qualKey}-${r.grade}`}
                       className="bg-white hover:bg-indigo-50/40 dark:bg-zinc-950 dark:hover:bg-indigo-500/5"
                     >
                       <td className="px-4 py-3 text-zinc-700 dark:text-zinc-200">
@@ -268,12 +217,13 @@ export function FullTariffTable() {
           <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-4 py-2 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
             <span>
               Showing <span className="font-semibold text-zinc-700 dark:text-zinc-200">{rows.length}</span>{" "}
-              of {allRows.length} rows
+              of {ALL_ROWS.length} rows
             </span>
             <span>Click column headers to sort • Use filters above to narrow</span>
           </div>
         </div>
       </div>
+      <UniversitiesDecideNote />
     </section>
   );
 }

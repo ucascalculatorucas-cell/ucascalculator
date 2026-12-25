@@ -13,7 +13,7 @@ function imageUrl(image: SanityImage | undefined, width = 1200, height = 630) {
   }
 }
 
-export function buildPostMetadata(post: SanityPost, slug: string): Metadata {
+export function buildPostMetadata(post: SanityPost, slug: string, blogLive: boolean): Metadata {
   const seo = post.seo;
   const metaTitle = seo?.metaTitle?.trim() || post.title;
   const metaDescription =
@@ -49,19 +49,12 @@ export function buildPostMetadata(post: SanityPost, slug: string): Metadata {
   const authorNames =
     post.authors?.map((a) => a.name).filter(Boolean) ?? [];
 
-  const robotsIndex = seo?.noIndex ? false : true;
+  const robotsIndex = blogLive && !seo?.noIndex;
   const robotsFollow = seo?.noFollow ? false : true;
-
-  const keywords = [
-    seo?.focusKeyword,
-    ...(seo?.keywords ?? []),
-    post.tag,
-  ].filter((k): k is string => Boolean(k && k.trim()));
 
   return {
     title: metaTitle,
     description: metaDescription,
-    keywords: keywords.length ? keywords : undefined,
     authors: authorNames.length
       ? authorNames.map((name) => ({ name }))
       : [{ name: SITE_NAME }],

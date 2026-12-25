@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/pageMeta";
 import Link from "next/link";
 import {
   IconMail,
@@ -7,27 +6,7 @@ import {
   IconClock,
 } from "@/components/icons";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Your Data Rights Are Fully Explained",
-  description:
-    "What personal data this UCAS Tariff site collects, how cookies and analytics work, your GDPR and CCPA rights, and how to contact us about privacy requests.",
-  alternates: {
-    canonical: "/privacy-policy",
-  },
-  ...socialMetadata({
-    title: "Privacy Policy | Your Data Rights Are Fully Explained",
-    description:
-      "What personal data this UCAS Tariff site collects, how cookies and analytics work, your GDPR and CCPA rights, and how to contact us about privacy requests.",
-    path: "/privacy-policy",
-  }),
-  robots: {
-    index: true,
-    follow: true,
-    "max-image-preview": "large",
-    "max-snippet": -1,
-    "max-video-preview": -1,
-  },
-};
+export const metadata = pageMetadata("/privacy-policy");
 
 type SectionHeadingProps = {
   children: React.ReactNode;

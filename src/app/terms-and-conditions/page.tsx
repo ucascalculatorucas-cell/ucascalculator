@@ -1,43 +1,13 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { CURRENT_CYCLE, TARIFF_TABLES_NAME } from "@/data/tariff";
+import { pageMetadata } from "@/lib/pageMeta";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Terms and Conditions | Rules for Using This Free Site",
-  description:
-    "Terms for using this free UCAS Tariff calculator and guides, including accuracy limits, intellectual property, user conduct, liability and UK governing law.",
-  keywords: [
-    "terms and conditions",
-    "terms of service",
-    "ucascalculator terms",
-    "accuracy disclaimer ucas",
-    "ucas tariff calculator disclaimer",
-    "website terms uk",
-    "calc digital ltd",
-  ],
-  metadataBase: new URL("https://ucascalculator.com"),
-  alternates: {
-    canonical: "/terms-and-conditions",
-  },
-  ...socialMetadata({
-    title: "Terms and Conditions | Rules for Using This Free Site",
-    description:
-      "Terms for using this free UCAS Tariff calculator and guides, including accuracy limits, intellectual property, user conduct, liability and UK governing law.",
-    path: "/terms-and-conditions",
-  }),
-  robots: {
-    index: true,
-    follow: true,
-    "max-image-preview": "large",
-    "max-snippet": -1,
-    "max-video-preview": -1,
-  },
-};
+export const metadata = pageMetadata("/terms-and-conditions");
 
 const OPERATOR = "Calc Digital Ltd";
 const ADDRESS = "Suite 221, 123 New Oxford Street, London WC1A 1HH, United Kingdom";
 const COMPANY_STATUS = "Registered in England and Wales";
-const LAST_UPDATED = "18 August 2026";
+const LAST_UPDATED = "25 December 2026";
 
 export default function TermsPage() {
   return (
@@ -121,8 +91,7 @@ export default function TermsPage() {
                 <strong>
                   The UCAS Tariff calculator, tariff tables and grade guides on
                   UCASCalculator.com are for guidance and estimation only. While every
-                  effort is made to cross-check values against the official UCAS 2025/2026
-                  published table, we accept no responsibility or liability for decisions
+                  effort is made to check values against the UCAS {TARIFF_TABLES_NAME}, we accept no responsibility or liability for decisions
                   made on the basis of figures from this site. Always verify Tariff values
                   and entry requirements with the official UCAS website at UCAS.com and with
                   each university&apos;s published course page before applying.
@@ -139,7 +108,7 @@ export default function TermsPage() {
             <p>
               The calculator tool on this Website is a client-side utility that runs in your
               browser and does not pull live data from UCAS servers. The calculator uses a
-              static lookup table based on the 2025/2026 published tariff; values for past
+              static lookup table for {CURRENT_CYCLE}; values for past
               or future cycles may differ. No output from the calculator should be treated
               as a formal statement of your UCAS Tariff score or a guarantee that you meet a
               university&apos;s entry requirements.

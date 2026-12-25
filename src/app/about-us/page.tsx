@@ -1,28 +1,8 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { CURRENT_CYCLE, ED, pts, TARIFF_TABLES_NAME } from "@/data/tariff";
+import { pageMetadata } from "@/lib/pageMeta";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "About Us | Independent Free UCAS Tariff Calculator",
-  description:
-    "Independent UCAS Tariff calculator and guides founded in London. See how we cross-check every 2025/26 grade value against the official UCAS Tariff table.",
-  alternates: {
-    canonical: "/about-us",
-  },
-  ...socialMetadata({
-    title: "About Us | Independent Free UCAS Tariff Calculator",
-    description:
-      "Independent UCAS Tariff calculator and guides founded in London. See how we cross-check every 2025/26 grade value against the official UCAS Tariff table.",
-    path: "/about-us",
-  }),
-  robots: {
-    index: true,
-    follow: true,
-    "max-image-preview": "large",
-    "max-snippet": -1,
-    "max-video-preview": -1,
-  },
-};
+export const metadata = pageMetadata("/about-us");
 
 function SectionHeading({
   title,
@@ -68,17 +48,13 @@ export default function AboutUsPage() {
         />
         <div className="relative mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-            Independent UCAS Tariff tools,{" "}
-            <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-              built by educators.
-            </span>
+            About UCASCalculator.com
           </h1>
           <p className="mt-6 text-lg leading-8 text-zinc-600 dark:text-zinc-300">
             We are a small team of former Russell Group admissions tutors and UK secondary
             teachers who got fed up with outdated, clunky and ad-heavy UCAS calculators. We
             launched UCASCalculator.com in London in 2024 to give students, parents and
-            teachers a fast, accurate and transparent place to convert every qualification on
-            the 2025/2026 UCAS Tariff — free, no signup, no strings.
+            teachers a fast, accurate and transparent place to convert their grades into UCAS points for {CURRENT_CYCLE}: free, no signup, no strings.
           </p>
         </div>
       </section>
@@ -101,7 +77,7 @@ export default function AboutUsPage() {
                 need to convert predicted and achieved grades into UCAS Tariff points to
                 compare entry requirements, model offer scenarios and plan clearing choices.
                 Too often they land on calculator sites built by anonymous marketing teams,
-                running legacy data from the 2016 140-point A* cycle and cluttered with
+                running data from the scale UCAS retired in 2017 and cluttered with
                 pop-ups.
               </p>
               <p>
@@ -157,7 +133,7 @@ export default function AboutUsPage() {
               <p>
                 Because we have personally sat on admissions committees reviewing Tariff
                 calculations, and because we have stood in front of Year 13 forms trying to
-                explain why a Distinction* in a BTEC Subsidiary is not the same as one in an
+                explain why a Distinction* in a BTEC Extended Certificate is not the same as one in an
                 Extended Diploma, we understand exactly where applicants, parents and teachers
                 get confused — and exactly where a calculator needs to be unambiguous.
               </p>
@@ -188,13 +164,11 @@ export default function AboutUsPage() {
                   Every value is first transcribed directly from the official UCAS Tariff
                   Tables document. For the current cycle this is the{" "}
                   <span className="font-semibold">
-                    UCAS Tariff Tables: 2025/2026 entry (published by UCAS, version 3.1)
+                    UCAS {TARIFF_TABLES_NAME}
                   </span>
-                  , which covers A-Levels, AS-Levels, BTEC Nationals (all four sizes:
-                  Certificate, Subsidiary, Diploma, Extended Diploma), IB Diploma Programme
+                  , which covers A-Levels, AS-Levels, BTEC Nationals, IB Diploma Programme
                   (Higher Level, Standard Level and core), T-Levels, Scottish Highers and
-                  Advanced Highers, Access to HE Diplomas, EPQs,
-                  Welsh Baccalaureate, Cambridge Pre-U, and Irish Leaving Certificate.
+                  Advanced Highers, Access to HE Diplomas, EPQs, Core Maths and the Welsh Baccalaureate Advanced Skills Challenge Certificate.
                 </p>
               </div>
 
@@ -202,10 +176,9 @@ export default function AboutUsPage() {
                 <SubHeading title="Step 2 — Dual cross-check (2017+)" />
                 <p>
                   Because small rounding edge cases and AS/A-Level aggregation rules changed
-                  in the 2017 Tariff reform (which retired the old A* 140-point scale), we
+                  in the 2017 Tariff reform (which retired the old, larger scale), we
                   double-check every single grade mapping against three separate Tariff
-                  publications: the current 2025/26 table, the 2024/25 table and the 2017/18
-                  reform reference table. This catches any transcription drift, any
+                  publications: the {TARIFF_TABLES_NAME}, the tables for the year before and the 2017 reform table. This catches any transcription drift, any
                   qualification that was re-banded and any size-of-award edge case (for
                   example BTEC Diploma vs. Extended Diploma, or AS counted alone vs. with
                   A-Level) that a single-table copy/paste might miss.
@@ -218,7 +191,7 @@ export default function AboutUsPage() {
                   Every table and calculator change is reviewed independently by two members
                   of the team who were not involved in the original transcription, using a
                   documented check list of 42 known Tariff edge cases. Every figure is
-                  cross-checked against the UCAS 2025/26 published Tariff table before every
+                  cross-checked against the UCAS {TARIFF_TABLES_NAME} before every
                   deploy. When UCAS publishes a mid-cycle Tariff addendum, we publish a
                   public change log on the same day showing exactly which grades moved and
                   why.
@@ -244,9 +217,9 @@ export default function AboutUsPage() {
               <p>
                 First, we watched a bright year 13 student at a maintained girls school in
                 Westminster miss out on an offer she would otherwise have made because the
-                free calculator she found on Google was running legacy 2016 Tariff data and
-                had her BTEC Extended Diploma D*D*D* at 420 points instead of the correct 168
-                on the 2017+ scale. She thought she was comfortably above a 152-point offer
+                free calculator she found on Google was running out-of-date Tariff data and
+                showed her BTEC Extended Diploma D*D*D* at its old, much higher value instead of the correct{" "}
+                  {pts(ED, "D*D*D*")} points. She thought she was comfortably above her offer
                 and narrowed her UCAS choices accordingly, only to realise the error the day
                 her form was due.
               </p>

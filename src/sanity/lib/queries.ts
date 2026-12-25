@@ -56,6 +56,8 @@ export const POST_SLUGS_QUERY = groq`
   }
 `;
 
+export const POST_COUNT_QUERY = groq`count(*[_type == "post" && defined(slug.current)])`;
+
 export const POST_BY_SLUG_QUERY = groq`
   *[_type == "post" && slug.current == $slug][0] {
     _id,

@@ -1,14 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ACCESS, BENCHMARKS, CURRENT_CYCLE, isExcluded, totalPoints } from "@/data/tariff";
 import {
   AddedQualification,
-  QualificationKey,
+  QUALIFICATION_LIST,
   QUALIFICATIONS,
-  REFERENCE_MAX_POINTS,
-  REFERENCE_BENCHMARKS,
   interpretPoints,
+  nextBenchmarkHint,
 } from "@/lib/ucasTariff";
+import { UniversitiesDecideNote } from "@/components/UniversitiesDecideNote";
 import {
   QualIcon,
   IconCalculator,
@@ -17,72 +18,52 @@ import {
   IconPlus,
 } from "@/components/icons";
 
+/** Credit counts for the Access to HE pickers: 0 to `max` in the steps UCAS publishes. */
+const ACCESS_CREDITS = [...new Set(ACCESS.profiles.map((p) => p.d))].sort((a, b) => a - b);
+
+const SUBJECT_QUALS = ["a-level", "as-level"];
+
 function makeId() {
   return Math.random().toString(36).slice(2, 10);
 }
 
 export default function UcasCalculator() {
-  const [qualKey, setQualKey] = useState<QualificationKey>("a-level");
+  const [qualKey, setQualKey] = useState<string>("a-level");
   const [gradeValue, setGradeValue] = useState<string>(
     QUALIFICATIONS["a-level"].grades[0]?.value ?? ""
   );
+  const [subject, setSubject] = useState("");
   const [items, setItems] = useState<AddedQualification[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const currentQual = QUALIFICATIONS[qualKey];
   const currentGrade = currentQual?.grades.find((g) => g.value === gradeValue);
   const currentPoints = currentGrade?.points ?? 0;
+  const takesSubject = SUBJECT_QUALS.includes(qualKey);
 
-  const total = useMemo(
-    () => items.reduce((sum, i) => sum + i.points, 0),
-    [items]
-  );
+  const total = useMemo(() => totalPoints(items), [items]);
 
-  const pct = Math.min(100, Math.round((total / REFERENCE_MAX_POINTS) * 100));
-
-  function handleQualChange(next: QualificationKey) {
+  function handleQualChange(next: string) {
     setQualKey(next);
-    const q = QUALIFICATIONS[next];
-    if (q && q.grades.length > 0 && q.available) {
-      setGradeValue(q.grades[0].value);
-    } else {
-      setGradeValue("");
-    }
-    setEditingId(null);
+    setGradeValue(QUALIFICATIONS[next].grades[0].value);
   }
 
   function handleAddOrUpdate() {
-    if (!currentQual || !currentQual.available) return;
-    const grade = currentQual.grades.find((g) => g.value === gradeValue);
-    if (!grade) return;
-
+    if (!currentGrade) return;
+    const next = {
+      qualKey,
+      gradeValue: currentGrade.value,
+      gradeLabel: currentGrade.label,
+      points: currentGrade.points,
+      subject: takesSubject ? subject.trim() : "",
+    };
     if (editingId) {
-      setItems((prev) =>
-        prev.map((it) =>
-          it.id === editingId
-            ? {
-                id: it.id,
-                qualKey,
-                gradeValue: grade.value,
-                gradeLabel: grade.label,
-                points: grade.points,
-              }
-            : it
-        )
-      );
+      setItems((prev) => prev.map((it) => (it.id === editingId ? { id: it.id, ...next } : it)));
       setEditingId(null);
     } else {
-      setItems((prev) => [
-        ...prev,
-        {
-          id: makeId(),
-          qualKey,
-          gradeValue: grade.value,
-          gradeLabel: grade.label,
-          points: grade.points,
-        },
-      ]);
+      setItems((prev) => [...prev, { id: makeId(), ...next }]);
     }
+    setSubject("");
   }
 
   function handleRemove(id: string) {
@@ -94,15 +75,13 @@ export default function UcasCalculator() {
     setEditingId(it.id);
     setQualKey(it.qualKey);
     setGradeValue(it.gradeValue);
+    setSubject(it.subject ?? "");
   }
 
   function handleCancelEdit() {
     setEditingId(null);
-    const firstAvail = Object.values(QUALIFICATIONS).find((q) => q.available);
-    if (firstAvail) {
-      setQualKey(firstAvail.key);
-      setGradeValue(firstAvail.grades[0]?.value ?? "");
-    }
+    setSubject("");
+    handleQualChange(QUALIFICATION_LIST[0].key);
   }
 
   function handleReset() {
@@ -110,55 +89,22 @@ export default function UcasCalculator() {
     setEditingId(null);
   }
 
-  // Helper: convert points score → tier label + short summary for UI badges
-  function interpretTier(pts: number): { label: string; summary: string } {
-    if (pts === 0) return { label: "Start", summary: "Add your first qualification above." };
-    if (pts < 48)
-      return {
-        label: "Starter",
-        summary: "Useful starting block — foundation years & apprenticeships.",
-      };
-    if (pts < 80)
-      return {
-        label: "Foundation Entry",
-        summary: "Roughly BB/CC — foundation-entry uni courses.",
-      };
-    if (pts < 112)
-      return {
-        label: "Entry Level",
-        summary: "CCD–BCC — clearing & modern-university courses.",
-      };
-    if (pts < 128)
-      return {
-        label: "Mainstream",
-        summary: "BBC to ABB — typical undergrad entry in 2025-26.",
-      };
-    if (pts < 152)
-      return {
-        label: "High Tariff",
-        summary: "ABB–AAA — Russell Group & high-tariff degrees.",
-      };
-    if (pts < 176)
-      return {
-        label: "Competitive",
-        summary: "AAA–A*A*A — medicine, law, Oxbridge, STEM.",
-      };
-    return {
-      label: "Elite",
-      summary: "Above A*A*A*A — nearly every UK course reachable.",
-    };
-  }
-
-  // Derived: projected total (current total + selected grade, if any) & benchmark helpers
-  const selectedAvailable = !!currentQual?.available && !!currentGrade;
-  const projectedTotal = total + (selectedAvailable ? currentPoints : 0);
-  const projectedPct = Math.min(100, Math.round((projectedTotal / REFERENCE_MAX_POINTS) * 100));
-  const interpretationSummary = interpretPoints(total);
-  const interpretation = interpretTier(total);
-  const projInterpretation = interpretTier(projectedTotal);
-  const nextBenchmark = REFERENCE_BENCHMARKS.find((b) => b.points > total);
-  const prevBenchmark = [...REFERENCE_BENCHMARKS].reverse().find((b) => b.points <= total);
-  const projNextBenchmark = REFERENCE_BENCHMARKS.find((b) => b.points > projectedTotal);
+  const pendingItems: AddedQualification[] = currentGrade
+    ? [
+        ...items.filter((i) => i.id !== editingId),
+        {
+          id: "pending",
+          qualKey,
+          gradeValue,
+          gradeLabel: currentGrade.label,
+          points: currentPoints,
+          subject: takesSubject ? subject : "",
+        },
+      ]
+    : items;
+  const projectedTotal = totalPoints(pendingItems);
+  const reached = [...BENCHMARKS].reverse().find((b) => b.points <= total);
+  const [accessD, accessM] = gradeValue.split("-").map(Number);
 
   return (
     <section
@@ -180,7 +126,7 @@ export default function UcasCalculator() {
       </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 sm:px-3 sm:text-xs dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20">
-            2025–2026 Tariff
+            {CURRENT_CYCLE}
           </div>
           {items.length > 0 && (
             <button
@@ -228,24 +174,8 @@ export default function UcasCalculator() {
               )}
             </div>
 
-            {/* Interpretation (based on confirmed total) */}
-            {total > 0 && interpretation && (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-white ring-1 ring-white/10 sm:rounded-lg sm:px-3 sm:gap-1.5 sm:text-xs">
-                  <IconLightbulb size={11} className="sm:hidden" />
-                  <IconLightbulb size={13} className="hidden sm:block" />
-                  {interpretation.label}
-                </span>
-                {interpretation.summary && (
-                  <span className="hidden text-[11px] text-indigo-100/90 md:inline">
-                    {interpretation.summary}
-                  </span>
-                )}
-              </div>
-            )}
-
             {/* Selected preview: live pending (if grade selected & diff from 0) */}
-            {selectedAvailable && currentPoints > 0 && (
+            {currentGrade && (
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 ring-1 ring-white/5 sm:gap-2 sm:px-3 sm:py-2">
                 <span className="inline-flex items-center gap-1 rounded-md bg-white/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white sm:px-2 sm:gap-1.5 sm:text-[11px]">
                   <IconPlus size={10} className="sm:hidden" />
@@ -253,7 +183,7 @@ export default function UcasCalculator() {
                   Selected
                 </span>
                 <span className="text-[13px] font-bold text-white sm:text-sm">
-                  {currentGrade?.label} {currentQual?.shortName}
+                  {currentGrade.label} {currentQual.name}
                 </span>
                 <span className="text-xs text-indigo-100 sm:text-sm">=</span>
                 <span className="text-[13px] font-bold tabular-nums text-white sm:text-sm">
@@ -261,106 +191,18 @@ export default function UcasCalculator() {
                 </span>
                 <span className="mx-0.5 h-3.5 w-px bg-white/20 sm:mx-1 sm:h-4" />
                 <span className="text-[10px] font-medium text-indigo-100 sm:text-[12px]">
-                  +add:
+                  {editingId ? "total after update:" : "total if added:"}
                 </span>
                 <span className="text-[13px] font-bold tabular-nums text-white sm:text-sm">
                   {projectedTotal}
                 </span>
-                {total !== projectedTotal && (
-                  <span className="text-[10px] text-indigo-100/90">
-                    ({projectedPct}%)
-                  </span>
-                )}
-                {projInterpretation && interpretation?.label !== projInterpretation.label && (
-                  <span className="w-full inline-flex items-center gap-1 rounded-md bg-emerald-400/25 px-2 py-0.5 text-[10px] font-semibold text-emerald-50 ring-1 ring-emerald-300/20 sm:w-auto sm:ml-auto sm:text-[11px]">
-                    <IconCheck size={10} />
-                    New tier: {projInterpretation.label}
-                  </span>
-                )}
               </div>
             )}
           </div>
 
-          {/* RIGHT: Progress + benchmark */}
-          <div className="w-full md:w-72 shrink-0">
-            <div className="mb-1.5 flex justify-between text-[11px] font-medium text-indigo-100/95 sm:mb-2 sm:text-xs">
-              <span>Progress (max 200)</span>
-              <span className="tabular-nums">
-                {selectedAvailable ? (
-                  <>
-                    <span className="hidden text-white/60 line-through decoration-white/30 sm:inline sm:mr-1">{pct}%</span>
-                    <span className="font-bold text-white">{projectedPct}%</span>
-                  </>
-                ) : (
-                  <span className="font-bold text-white">{pct}%</span>
-                )}
-              </span>
-            </div>
-            <div
-              className="h-3 w-full overflow-hidden rounded-full bg-white/15 ring-1 ring-white/10 sm:h-3.5"
-              role="progressbar"
-              aria-valuenow={selectedAvailable ? projectedPct : pct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="UCAS points progress bar"
-            >
-              <div className="h-full flex items-center" style={{ width: "100%" }}>
-                <div
-                  className="h-full rounded-l-full bg-white transition-all duration-500 ease-out"
-                  style={{ width: `${(total / REFERENCE_MAX_POINTS) * 100}%` }}
-                />
-                {selectedAvailable && projectedTotal > total && (
-                  <div
-                    className="h-full border-l-2 border-dashed border-white/70 bg-white/30 transition-all duration-500 ease-out"
-                    style={{
-                      width: `${((projectedTotal - total) / REFERENCE_MAX_POINTS) * 100}%`,
-                    }}
-                    title={`+${currentPoints} pts (${currentGrade?.label} ${currentQual?.shortName})`}
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* Benchmark info */}
-            <div className="mt-2 text-[11px] leading-snug text-indigo-100/95 sm:mt-2.5 sm:text-xs">
-              {items.length === 0 && !selectedAvailable ? (
-                <>Pick a grade below to preview your score.</>
-              ) : total > 0 && nextBenchmark ? (
-                <>
-                  <span className="font-semibold text-white">{nextBenchmark.points - total}</span>{" "}
-                  pts → <span className="font-semibold">{nextBenchmark.label}</span>
-                  {selectedAvailable &&
-                    projectedTotal >= nextBenchmark.points && (
-                      <span className="mt-0.5 block text-[10px] text-emerald-50/95 sm:ml-1 sm:mt-0 sm:inline">
-                        · <span className="font-semibold">Add to unlock it!</span>
-                        {projNextBenchmark && projNextBenchmark.points > projectedTotal && (
-                          <> {projNextBenchmark.points - projectedTotal}→{projNextBenchmark.label}</>
-                        )}
-                      </span>
-                    )}
-                </>
-              ) : selectedAvailable && projNextBenchmark ? (
-                <>
-                  Add = <span className="font-semibold">{currentPoints} pts</span>
-                  <span className="hidden sm:inline">
-                    {" "}· {projNextBenchmark.points - projectedTotal} for <span className="font-semibold">{projNextBenchmark.label}</span>
-                  </span>
-                </>
-              ) : prevBenchmark ? (
-                <>Exceeds max benchmark 🏆</>
-              ) : (
-                <>Add your first qualification.</>
-              )}
-            </div>
-
-            {/* Prev benchmark reached badge */}
-            {prevBenchmark && (
-              <div className="mt-2 hidden items-center gap-1 rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/10 sm:mt-2.5 sm:flex sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px]">
-                <IconCheck size={11} />
-                ✓ {prevBenchmark.label} ({prevBenchmark.points})
-              </div>
-            )}
-          </div>
+          <p className="w-full shrink-0 text-[11px] leading-snug text-indigo-100/95 sm:text-xs md:w-72">
+            {items.length === 0 ? "Pick a grade below and add it to start your total." : nextBenchmarkHint(total)}
+          </p>
         </div>
       </div>
 
@@ -380,13 +222,12 @@ export default function UcasCalculator() {
             <select
               id="qual-type"
               value={qualKey}
-              onChange={(e) => handleQualChange(e.target.value as QualificationKey)}
+              onChange={(e) => handleQualChange(e.target.value)}
               className="min-h-[42px] w-full rounded-lg border border-zinc-300 bg-white pl-3.5 pr-11 py-2 text-sm font-medium text-zinc-900 shadow-sm appearance-none focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 sm:min-h-[44px] sm:pl-4 sm:pr-12 sm:py-2.5 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
             >
-              {Object.values(QUALIFICATIONS).map((q) => (
-                <option key={q.key} value={q.key} disabled={!q.available}>
+              {QUALIFICATION_LIST.map((q) => (
+                <option key={q.key} value={q.key}>
                   {q.name}
-                  {q.available ? "" : " — coming soon"}
                 </option>
               ))}
             </select>
@@ -412,15 +253,83 @@ export default function UcasCalculator() {
           </div>
         </div>
 
+        {takesSubject && (
+          <div className="mb-3 flex flex-col gap-2 sm:mb-4 sm:flex-row sm:items-center sm:gap-3">
+            <label
+              htmlFor="qual-subject"
+              className="shrink-0 text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            >
+              Subject (optional)
+            </label>
+            <input
+              id="qual-subject"
+              type="text"
+              value={subject}
+              maxLength={60}
+              onChange={(e) => setSubject(e.target.value)}
+              aria-describedby="qual-subject-help"
+              className="min-h-[42px] w-full flex-1 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 sm:min-h-[44px] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
+            />
+            <p id="qual-subject-help" className="text-xs text-zinc-500 sm:max-w-[16rem] dark:text-zinc-400">
+              If you hold AS and A-Level in the same subject, only the higher one counts.
+            </p>
+          </div>
+        )}
+
         {/* ROW 2: Grade label + keypad grid + actions — MATCHING GRID COLS across breakpoints */}
         <div className="flex flex-col gap-2 lg:flex-row lg:items-start">
           {/* Grade buttons grid — teal buttons */}
           <div className="flex-1 min-w-0">
-            <label className="mb-1.5 block text-sm font-medium text-zinc-700 sm:mb-2 dark:text-zinc-300">
-              Grade
-            </label>
+            <p className="mb-1.5 block text-sm font-medium text-zinc-700 sm:mb-2 dark:text-zinc-300">
+              {qualKey === ACCESS.id ? `Graded credits (${ACCESS.gradedCredits} in total)` : "Grade"}
+            </p>
 
-            {currentQual?.available ? (
+            {qualKey === ACCESS.id ? (
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  {
+                    id: "access-d",
+                    label: "Distinction credits",
+                    value: accessD,
+                    options: ACCESS_CREDITS,
+                    onChange: (d: number) => {
+                      const m = Math.min(accessM, ACCESS.gradedCredits - d);
+                      setGradeValue(`${d}-${m}-${ACCESS.gradedCredits - d - m}`);
+                    },
+                  },
+                  {
+                    id: "access-m",
+                    label: "Merit credits",
+                    value: accessM,
+                    options: ACCESS_CREDITS.filter((c) => c <= ACCESS.gradedCredits - accessD),
+                    onChange: (m: number) =>
+                      setGradeValue(`${accessD}-${m}-${ACCESS.gradedCredits - accessD - m}`),
+                  },
+                ].map((f) => (
+                  <label key={f.id} htmlFor={f.id} className="text-sm text-zinc-700 dark:text-zinc-300">
+                    {f.label}
+                    <select
+                      id={f.id}
+                      value={f.value}
+                      onChange={(e) => f.onChange(Number(e.target.value))}
+                      className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
+                    >
+                      {f.options.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+                <p className="text-sm text-zinc-700 dark:text-zinc-300">
+                  Pass credits
+                  <span className="mt-1 flex min-h-[44px] items-center font-semibold">
+                    {ACCESS.gradedCredits - accessD - accessM}
+                  </span>
+                </p>
+              </div>
+            ) : (
               <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 sm:gap-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {currentQual.grades.map((g) => {
                   const isSelected = g.value === gradeValue;
@@ -436,7 +345,13 @@ export default function UcasCalculator() {
                           : "border-teal-500/20 bg-teal-600 text-white shadow-sm hover:border-teal-700 hover:bg-teal-700 hover:shadow-md active:scale-[0.98] dark:border-teal-400/20 dark:bg-teal-700 dark:hover:bg-teal-800"
                       }`}
                     >
-                      <span className="text-base font-bold tracking-tight sm:text-lg md:text-xl lg:text-2xl">
+                      <span
+                        className={
+                          g.label.length > 8
+                            ? "text-[10px] font-bold leading-tight sm:text-xs"
+                            : "text-base font-bold tracking-tight sm:text-lg md:text-xl lg:text-2xl"
+                        }
+                      >
                         {g.label}
                       </span>
                       <span
@@ -451,10 +366,6 @@ export default function UcasCalculator() {
                     </button>
                   );
                 })}
-              </div>
-            ) : (
-              <div className="flex min-h-[120px] items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-zinc-50 px-3 text-xs text-center text-zinc-500 sm:min-h-[140px] sm:text-sm dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-400">
-                Conversion not included — see guide below.
               </div>
             )}
           </div>
@@ -497,9 +408,7 @@ export default function UcasCalculator() {
               <button
                 type="button"
                 onClick={editingId ? handleCancelEdit : () => {
-                  if (currentQual?.grades?.[0]) {
-                    setGradeValue(currentQual.grades[0].value);
-                  }
+                  setGradeValue(currentQual.grades[0].value);
                 }}
                 className="group flex aspect-square min-h-[64px] flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-amber-400/20 bg-amber-500 p-1 text-white shadow-sm transition-all duration-150 hover:bg-amber-600 hover:shadow-md active:scale-[0.98] sm:min-h-[72px] sm:p-2 md:min-h-[80px] lg:min-h-[84px]"
               >
@@ -529,7 +438,6 @@ export default function UcasCalculator() {
               <button
                 type="button"
                 onClick={handleAddOrUpdate}
-                disabled={!currentQual?.available}
                 className="group flex aspect-square min-h-[64px] flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-amber-400/20 bg-amber-500 p-1 text-white shadow-sm transition-all duration-150 hover:bg-amber-600 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-amber-500 sm:min-h-[72px] sm:p-2 md:min-h-[80px] lg:min-h-[84px]"
               >
                 <IconPlus size={20} className="sm:w-6 sm:h-6 lg:w-7 lg:h-7 opacity-100" strokeWidth={2.4} />
@@ -583,7 +491,8 @@ export default function UcasCalculator() {
                     </span>
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                        {q?.shortName} — {it.gradeLabel}
+                        {it.gradeLabel}
+                        {it.subject ? ` in ${it.subject}` : ""}
                       </div>
                       <div className="truncate text-xs text-zinc-500 dark:text-zinc-400">
                         {q?.name}
@@ -592,7 +501,7 @@ export default function UcasCalculator() {
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pl-10 sm:pl-0 sm:shrink-0">
                     <span className="inline-flex items-center rounded-md bg-indigo-50 px-2 py-1 text-sm font-semibold tabular-nums text-indigo-700 ring-1 ring-inset ring-indigo-700/10 sm:px-2.5 dark:bg-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-400/20">
-                      {it.points} pts
+                      {isExcluded(it, items) ? "Not counted (same subject)" : `${it.points} pts`}
                     </span>
                     <button
                       type="button"
@@ -634,10 +543,10 @@ export default function UcasCalculator() {
               <p className="mt-1 text-xs leading-relaxed text-zinc-600 sm:text-sm dark:text-zinc-300">
                 {interpretPoints(total)}
               </p>
-              {prevBenchmark && total >= prevBenchmark.points && (
+              {reached && (
                 <p className="mt-2 inline-flex w-full items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 sm:w-auto sm:gap-2 sm:px-3 sm:py-1 sm:text-xs dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20">
                   <IconCheck size={12} className="sm:w-[14px] sm:h-[14px] text-emerald-600 dark:text-emerald-300" />
-                  Meets: {prevBenchmark.label} ({prevBenchmark.points} pts)
+                  Reaches the points for {reached.label} ({reached.points})
                 </p>
               )}
               <div className="mt-3 sm:mt-4">
@@ -662,10 +571,7 @@ export default function UcasCalculator() {
         </div>
       )}
 
-      <p className="mt-4 text-[10px] leading-relaxed text-zinc-500 sm:mt-5 sm:text-[11px] dark:text-zinc-400">
-        Figures based on the official UCAS Tariff table — always confirm with UCAS.com for your
-        specific course and university.
-      </p>
+      <UniversitiesDecideNote />
     </section>
   );
 }

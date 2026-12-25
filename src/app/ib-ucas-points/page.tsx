@@ -1,97 +1,63 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/pageMeta";
 import Script from "next/script";
 import Link from "next/link";
 import { IconIB, IconCalculator, IconTable, IconALevel, IconBTEC } from "@/components/icons";
-import { IB_HL, IB_SL, IB_EE_TOK } from "@/data/tariff";
+import { ValueBars } from "@/components/ValueBars";
+import { UniversitiesDecideNote } from "@/components/UniversitiesDecideNote";
+import {
+  A_LEVEL_SIZED,
+  CURRENT_CYCLE,
+  gradeList,
+  pts,
+  qualification,
+  sameValue,
+  valueBars,
+} from "@/data/tariff";
 
-export const metadata: Metadata = {
-  title: "IB UCAS Points 2025/26 | HL, SL and EE/TOK Table",
-  description:
-    "IB Diploma UCAS Tariff for Higher Level and Standard Level grades, plus individually certificated Extended Essay and TOK points, with A-Level equivalence for 2025/26 entry.",
-  keywords: [
-    "ib ucas points",
-    "ib higher level ucas points",
-    "ib standard level ucas points",
-    "ib diploma ucas points",
-    "ib grade 7 ucas points",
-    "extended essay tok ucas points",
-    "ib 40 diploma points ucas tariff",
-    "ib hl 6 ucas points",
-    "ib sl 6 ucas points",
-    "ib 42 points ucas equivalent",
-    "ib to a level ucas equivalence",
-  ],
-  metadataBase: new URL("https://ucascalculator.com"),
-  alternates: { canonical: "/ib-ucas-points" },
-  ...socialMetadata({
-    title: "IB UCAS Points 2025/26 | HL, SL and EE/TOK Table",
-    description:
-      "IB Diploma UCAS Tariff for Higher Level and Standard Level grades, plus individually certificated Extended Essay and TOK points, with A-Level equivalence for 2025/26 entry.",
-    path: "/ib-ucas-points",
-  }),
-  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-};
+const hl = (grade: string) => pts("ib-higher-level", grade);
+const sl = (grade: string) => pts("ib-standard-level", grade);
+
+export const metadata = pageMetadata("/ib-ucas-points");
 
 const DATE_PUBLISHED = "2026-06-01";
-const DATE_MODIFIED = "2026-08-20";
+const DATE_MODIFIED = "2026-12-25";
 
 const FAQ = [
   {
     q: "How many UCAS points is an IB Higher Level Grade 7?",
-    a: "An IB Higher Level Grade 7 is worth exactly 56 UCAS Tariff points — the maximum value per single subject on the whole 2017 reform UCAS scale, identical to an A-Level A*, a BTEC Subsidiary D* and a Scottish Advanced Higher A.",
+    a: `An IB Higher Level grade 7 is worth ${hl("7")} UCAS Tariff points, the same as an A-Level A* or a Scottish Advanced Higher A.`,
   },
   {
-    q: "Are IB Standard Level subjects worth half of HL?",
-    a: "Yes, for every tariffed grade. IB HL 7 = 56, SL 7 = 28; HL 6 = 48, SL 6 = 24; HL 5 = 32, SL 5 = 16; HL 4 = 24, SL 4 = 12; HL 3 = 12, SL 3 = 6. Grades 2 and 1 carry no Tariff points at either level.",
+    q: "How many UCAS points is each IB grade worth?",
+    a: `Higher Level: ${gradeList("ib-higher-level")}. Standard Level: ${gradeList("ib-standard-level")}. Grades 2 and 1 carry no Tariff points at either level.`,
   },
   {
-    q: "How much is the IB Extended Essay + Theory of Knowledge core worth in UCAS points?",
-    a: "The old 0–3 diploma core bonus is not used. Where the Extended Essay (EE) and Theory of Knowledge (TOK) are individually certificated they are tariffed on their own grade: A = 12, B = 10, C = 8, D = 6 and E = 4 UCAS points each.",
+    q: "How many UCAS points are the Extended Essay and Theory of Knowledge worth?",
+    a: `They are two separate components with their own points. Extended Essay: ${gradeList("ib-extended-essay")}. Theory of Knowledge: ${gradeList("ib-theory-of-knowledge")}.`,
   },
   {
-    q: "How many IB Diploma points are roughly equivalent to AAA at A-Level?",
-    a: "A rough IB Diploma to A-Level benchmark: 42+ total IB points (subjects + core) is broadly competitive with A*A*A*–A*AA Russell Group profiles; 38–41 IB points ≈ A*AA–AAA; 34–37 ≈ AAB–ABB; 30–33 ≈ BBB–BBC. Use the subject-by-subject tables on this page and the main UCAS calculator for exact, point-by-point totals instead of a rough score-band conversion.",
+    q: "Does my overall IB Diploma score have UCAS points?",
+    a: "No. The overall IB Diploma total carries no Tariff points of its own. Points come from each Higher Level and Standard Level subject, plus the Extended Essay and Theory of Knowledge. Many universities make offers using the overall Diploma score instead of Tariff points, so check the course page.",
   },
 ];
 
-const ibHLEq: Record<string, string> = {
-  "7": "A-Level A* / BTEC Subsidiary D*",
-  "6": "A-Level A / Scottish Adv Higher B",
-  "5": "A-Level C / BTEC Subsidiary M / Scottish Adv Higher D",
-  "4": "A-Level D / IB Diploma minimum passing subject",
-  "3": "AS-Level C / IB SL 4",
-};
-
-const ibSLEq: Record<string, string> = {
-  "7": "EPQ A* / BTEC Certificate D*",
-  "6": "EPQ A / BTEC Certificate D / IB HL 4",
-  "5": "AS-Level B / EPQ C / A-Level E",
-  "4": "AS-Level C / IB HL 3",
-  "3": "AS-Level E",
-};
-
-const ibHL = Object.entries(IB_HL)
-  .filter(([, points]) => points > 0)
-  .map(([g, points]) => ({ grade: `HL ${g}`, points, eq: ibHLEq[g] ?? "" }));
-
-const ibSL = Object.entries(IB_SL)
-  .filter(([, points]) => points > 0)
-  .map(([g, points]) => ({ grade: `SL ${g}`, points, eq: ibSLEq[g] ?? "" }));
-
-const ibCoreNotes: Record<string, string> = {
-  A: "Highest individually certificated EE / TOK grade",
-  B: "Individually certificated EE / TOK grade",
-  C: "Individually certificated EE / TOK grade",
-  D: "Individually certificated EE / TOK grade",
-  E: "Lowest tariffed EE / TOK grade",
-};
-
-const ibCore = Object.entries(IB_EE_TOK).map(([g, points]) => ({
-  matrix: `EE or TOK grade ${g}`,
+const ibHL = qualification("ib-higher-level").grades.map(({ grade, points }) => ({
+  grade: `HL ${grade}`,
   points,
-  note: ibCoreNotes[g] ?? "",
+  eq: sameValue(points, ["a-level", "as-level", "scottish-advanced-higher"]),
 }));
+
+const ibSL = qualification("ib-standard-level").grades.map(({ grade, points }) => ({
+  grade: `SL ${grade}`,
+  points,
+  eq: sameValue(points, ["a-level", "as-level", "epq"]),
+}));
+
+const ibCore = ["ib-extended-essay", "ib-theory-of-knowledge"].flatMap((id) => {
+  const q = qualification(id);
+  return q.grades.map(({ grade, points }) => ({ component: q.name, grade, points }));
+});
+
 export default function IbUcasPointsPage() {
   return (
     <>
@@ -99,9 +65,9 @@ export default function IbUcasPointsPage() {
         {JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebPage",
-          name: "IB UCAS Points 2025/2026",
+          name: `IB UCAS Points, ${CURRENT_CYCLE}`,
           description:
-            "Higher Level, Standard Level and individually certificated EE and TOK grade-by-grade IB UCAS Tariff values for IB Diploma applicants.",
+            `UCAS Tariff points for IB Higher Level, Standard Level, Extended Essay and Theory of Knowledge grades for ${CURRENT_CYCLE}.`,
           url: "https://ucascalculator.com/ib-ucas-points",
           datePublished: DATE_PUBLISHED,
           dateModified: DATE_MODIFIED,
@@ -148,17 +114,15 @@ export default function IbUcasPointsPage() {
             IB UCAS Points
           </h1>
           <p className="mt-4 text-base leading-7 text-zinc-600 dark:text-zinc-300">
-            Official 2017 reform UCAS Tariff grade-by-grade values for IB Higher Level subjects
-            (HL 7 down to HL 3), IB Standard Level subjects (SL 7 down to SL 3), plus the
-            individually certificated Extended Essay and Theory of Knowledge grades (A = 12 down
-            to E = 4 points) for the 2025 and 2026 application cycles.
+            UCAS Tariff points for every IB Higher Level and Standard Level grade, plus the Extended
+            Essay and Theory of Knowledge, for {CURRENT_CYCLE}.
           </p>
           <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-            <strong>Short answer:</strong> IB Higher Level Grade 7 = 56 UCAS points (identical to
-            A-Level A*), HL 6 = 48 (A-Level A), HL 5 = 32 (C), HL 4 = 24 (D), HL 3 = 12. IB Standard Level
-            is exactly half of HL: SL 7 = 28 points, SL 6 = 24, SL 5 = 16, SL 4 = 12, SL 3 = 6.
-            An individually certificated EE or TOK is tariffed separately: A = 12, B = 10, C = 8,
-            D = 6, E = 4.
+            <strong>Short answer:</strong> an IB Higher Level grade 7 is {hl("7")} UCAS
+            points, the same as an A-Level A*. HL 6 is {hl("6")}, HL 5 is {hl("5")}, HL 4 is {hl("4")} and
+            HL 3 is {hl("3")}. At Standard Level, SL 7 is {sl("7")}, SL 6 is {sl("6")}, SL 5 is {sl("5")},
+            SL 4 is {sl("4")} and SL 3 is {sl("3")}. The Extended Essay and Theory of Knowledge each have
+            their own points.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -183,9 +147,8 @@ export default function IbUcasPointsPage() {
               IB Higher Level (HL) UCAS Points Grade Table
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              IB Diploma applicants typically take three Higher Level subjects from Groups 1–5
-              plus the Arts/elective Group 6. Each HL subject maps 1:1 to an A-Level sized Tariff
-              unit on the 2017 reform scale.
+              IB Diploma students usually take three Higher Level subjects. Each one is the size of one
+              A-Level in the Tariff.
             </p>
             <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
@@ -195,7 +158,7 @@ export default function IbUcasPointsPage() {
                     <tr>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">IB HL grade</th>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">UCAS points</th>
-                      <th scope="col" className="px-5 py-3 text-left font-semibold">A-Level / BTEC Subsidiary equivalent</th>
+                      <th scope="col" className="px-5 py-3 text-left font-semibold">Same points as</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -222,9 +185,8 @@ export default function IbUcasPointsPage() {
               IB Standard Level (SL) UCAS Points Grade Table
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              Standard Level subjects are tariffed at exactly half the corresponding HL
-              value. Applicants take three SL subjects in a
-              standard IB Diploma.
+              IB Diploma students usually take three Standard Level subjects. For every grade shown, a
+              Standard Level subject is worth half the points of the same Higher Level grade.
             </p>
             <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
@@ -234,7 +196,7 @@ export default function IbUcasPointsPage() {
                     <tr>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">IB SL grade</th>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">UCAS points</th>
-                      <th scope="col" className="px-5 py-3 text-left font-semibold">AS-Level / EPQ equivalent</th>
+                      <th scope="col" className="px-5 py-3 text-left font-semibold">Same points as</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -261,44 +223,37 @@ export default function IbUcasPointsPage() {
               Extended Essay + Theory of Knowledge UCAS Points
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              Every full IB Diploma includes three mandatory Core components: Theory of
-              Knowledge (TOK), the Extended Essay (EE) 4000-word independent research paper, and
-              CAS (Creativity Activity Service, not tariffed). The old 0–3 core bonus is not
-              used — where EE and TOK are individually certificated each is tariffed on its own
-              grade.
+              The Extended Essay (EE) and Theory of Knowledge (TOK) are two separate parts of the IB
+              Diploma, and each has its own Tariff points. CAS (Creativity, Activity, Service) has none.
             </p>
             <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
                 <table className="min-w-full border-collapse text-sm">
-                  <caption className="sr-only">IB EE and TOK individual certificate UCAS points</caption>
+                  <caption className="sr-only">IB Extended Essay and Theory of Knowledge UCAS points</caption>
                   <thead className="bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50">
                     <tr>
-                      <th scope="col" className="px-5 py-3 text-left font-semibold">EE / TOK grade</th>
+                      <th scope="col" className="px-5 py-3 text-left font-semibold">Component</th>
+                      <th scope="col" className="px-5 py-3 text-left font-semibold">Grade</th>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">UCAS points</th>
-                      <th scope="col" className="px-5 py-3 text-left font-semibold">Notes</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                     {ibCore.map((r) => (
-                      <tr key={r.matrix} className="text-zinc-800 dark:text-zinc-100">
-                        <td className="px-5 py-3 font-semibold text-sm leading-6">{r.matrix}</td>
+                      <tr key={`${r.component}-${r.grade}`} className="text-zinc-800 dark:text-zinc-100">
+                        <td className="px-5 py-3 font-semibold">{r.component}</td>
+                        <td className="px-5 py-3 font-semibold tabular-nums">{r.grade}</td>
                         <td className="px-5 py-3 tabular-nums">
-                          <span className="inline-flex rounded-md bg-sky-50 px-2 py-1 font-semibold text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
+                          <span className="inline-flex rounded-md bg-emerald-50 px-2 py-1 font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
                             {r.points}
                           </span>
                         </td>
-                        <td className="px-5 py-3 text-xs leading-6 text-zinc-600 dark:text-zinc-400">{r.note}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             </div>
-            <p className="mt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-              CAS hours are a mandatory IB Diploma requirement but are never awarded UCAS Tariff
-              points. An EE or TOK graded A is worth 12 points, which is more than the 4-point step
-              from SL grade 6 (24 points) to SL grade 7 (28 points).
-            </p>
+            <UniversitiesDecideNote />
           </section>
 
           {/* HL vs A-Level equivalance visual */}
@@ -307,33 +262,10 @@ export default function IbUcasPointsPage() {
               IB Higher Level vs A-Level Grade Equivalence Chart
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              IB HL grades 7 to 3 share exact Tariff values with A-Level and AS-Level grades at
-              56, 48, 32, 24 and 12 points. The horizontal bars below
-              visualise HL, A-Level and Scottish Advanced Higher side-by-side so you can compare a
-              56-point maximum single-subject result across pathways.
+              Each bar is one grade in one subject. Grades on the same line are worth the same number of
+              UCAS points.
             </p>
-            <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
-              <ul role="list" className="space-y-5">
-                {[
-                  { label: "IB HL 7 / A-Level A* / Adv Higher A", bar: 100, points: 56, color: "from-emerald-500 via-teal-500 to-sky-600" },
-                  { label: "IB HL 6 / A-Level A / Adv Higher B", bar: 85, points: 48, color: "from-emerald-500 via-sky-500 to-indigo-600" },
-                  { label: "A-Level B / Adv Higher C", bar: 71, points: 40, color: "from-sky-500 via-indigo-500 to-violet-600" },
-                  { label: "IB HL 5 / A-Level C / Adv Higher D", bar: 57, points: 32, color: "from-indigo-500 via-violet-500 to-fuchsia-600" },
-                  { label: "IB HL 4 / A-Level D", bar: 42, points: 24, color: "from-violet-500 via-fuchsia-500 to-pink-600" },
-                  { label: "IB HL 3 / AS-Level C", bar: 21, points: 12, color: "from-fuchsia-500 via-pink-500 to-rose-600" },
-                ].map((row) => (
-                  <li key={row.label}>
-                    <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                      <span>{row.label}</span>
-                      <span className="tabular-nums">{row.points} pts</span>
-                    </div>
-                    <div aria-hidden className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                      <div className={`h-full rounded-full bg-gradient-to-r ${row.color}`} style={{ width: `${row.bar}%` }} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ValueBars rows={valueBars(A_LEVEL_SIZED)} />
           </section>
 
           {/* Rules */}
@@ -345,11 +277,9 @@ export default function IbUcasPointsPage() {
               Do universities require the full IB Diploma, or can you tariff individual IB subjects?
             </h3>
             <p className="mt-2 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              UCAS individually tariffs every IB HL and SL grade, whether or not you complete the
-              full IB Diploma. However, universities frequently list full-Diploma score bands (for
-              example 34–36 points) as an offer condition rather than individual subject Tariff
-              totals. Always read the course-specific offer: the same raw IB points may count
-              differently at a Russell Group PPE degree versus a mid-tariff business course.
+              Every IB HL and SL subject has its own Tariff points, whether or not you complete the full
+              Diploma. Many universities make offers using the overall Diploma score instead, and that
+              score carries no Tariff points. Always read the offer on the course page.
             </p>
             <h3 className="mt-8 text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
               Which IB components do not count towards the UCAS Tariff?
@@ -365,13 +295,9 @@ export default function IbUcasPointsPage() {
               </li>
               <li className="relative">
                 <span aria-hidden className="absolute -left-6 top-2 h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-                <strong>Non-diploma IB certificates:</strong> individual certificates are tariffed identically to Diploma Programme subjects at the same HL/SL grade, but some high-tariff courses list Diploma as a prerequisite.
+                <strong>Non-diploma IB certificates:</strong> a subject taken on its own has the same points as the same grade within the Diploma, but some courses ask for the full Diploma.
               </li>
-              <li className="relative">
-                <span aria-hidden className="absolute -left-6 top-2 h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-                <strong>Retakes / remark bonus points:</strong> UCAS uses the highest single awarded grade per subject, identical to A-Level resits. There is no penalty or weighting for an IB remark or resit.
-              </li>
-            </ul>
+              </ul>
           </section>
 
           {/* FAQ */}
@@ -406,7 +332,7 @@ export default function IbUcasPointsPage() {
               >
                 <IconALevel size={24} className="text-indigo-600 dark:text-indigo-400" />
                 <h3 className="mt-3 text-base font-bold text-zinc-900 group-hover:text-indigo-600 dark:text-zinc-50 dark:group-hover:text-indigo-400">A-Level UCAS Points Guide</h3>
-                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">A* to E A-Level and AS exact Tariff values, resit rules and common offers.</p>
+                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">A-Level and AS points for every grade, with counting rules.</p>
               </Link>
               <Link
                 href="/btec-ucas-points"
@@ -414,7 +340,7 @@ export default function IbUcasPointsPage() {
               >
                 <IconBTEC size={24} className="text-fuchsia-600 dark:text-fuchsia-400" />
                 <h3 className="mt-3 text-base font-bold text-zinc-900 group-hover:text-fuchsia-600 dark:text-zinc-50 dark:group-hover:text-fuchsia-400">BTEC UCAS Points Guide</h3>
-                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">BTEC Extended / Diploma / Subsidiary / Certificate grade-by-grade Tariff with A-Level equivalence.</p>
+                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">Points for every BTEC National size, compared with A-Levels.</p>
               </Link>
               <Link
                 href="/scottish-highers-ucas-points"

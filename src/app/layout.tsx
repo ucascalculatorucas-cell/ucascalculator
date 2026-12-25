@@ -5,7 +5,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteChrome } from "@/components/SiteChrome";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
-import { DEFAULT_OG_IMAGES, SITE_NAME } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/seo";
+import { pageMetadata } from "@/lib/pageMeta";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,47 +22,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ucascalculator.com"),
-  title: "Free UCAS Tariff Points Calculator | 2025/26 Guide",
-  description:
-    "Free UCAS Tariff points calculator and grade guides for A-Level, BTEC, IB, Scottish Highers, T-Levels, Access and EPQ. Official 2025/26 values, no signup.",
-  keywords: [
-    "ucas calculator",
-    "ucas tariff points calculator",
-    "ucas points calculator",
-    "ucas points converter",
-    "ucas tariff table 2025",
-    "ucas tariff table 2026",
-  ],
+  ...pageMetadata("/"),
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
-  openGraph: {
-    title: "Free UCAS Tariff Points Calculator | 2025/26 Guide",
-    description:
-      "Free UCAS Tariff points calculator and grade guides for A-Level, BTEC, IB, Scottish Highers, T-Levels, Access and EPQ. Official 2025/26 values, no signup.",
-    url: "https://ucascalculator.com/",
-    siteName: SITE_NAME,
-    locale: "en_GB",
-    type: "website",
-    images: DEFAULT_OG_IMAGES,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Free UCAS Tariff Points Calculator | 2025/26 Guide",
-    description:
-      "Free UCAS Tariff points calculator and grade guides for A-Level, BTEC, IB, Scottish Highers, T-Levels, Access and EPQ. Official 2025/26 values, no signup.",
-    images: [DEFAULT_OG_IMAGES[0].url],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    "max-image-preview": "large",
-    "max-snippet": -1,
-    "max-video-preview": -1,
-  },
-  alternates: {
-    canonical: "/",
-  },
   icons: {
     icon: [
       {

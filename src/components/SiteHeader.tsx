@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { IconBrandLogo } from "@/components/icons";
+import { isBlogLive } from "@/lib/blog";
 
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/ucas-tariff-points-table", label: "Tariff Table" },
-  { href: "/blogs", label: "Blog" },
 ];
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const nav = (await isBlogLive()) ? [...NAV, { href: "/blogs", label: "Blog" }] : NAV;
   return (
     <header className="sticky top-0 z-40 w-full border-b border-zinc-200 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/80">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
@@ -28,7 +29,7 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Primary" className="flex items-center gap-2">
           <ul className="hidden md:flex items-center gap-1">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}

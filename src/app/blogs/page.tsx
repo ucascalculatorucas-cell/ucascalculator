@@ -1,24 +1,16 @@
 import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { isBlogLive } from "@/lib/blog";
+import { pageMetadata } from "@/lib/pageMeta";
 import Link from "next/link";
 import { client, isSanityConfigured } from "@/sanity/lib/client";
 import { POSTS_QUERY } from "@/sanity/lib/queries";
 import type { SanityPostListItem } from "@/sanity/types";
 import { formatBlogDate } from "@/lib/formatDate";
 
-export const metadata: Metadata = {
-  title: "UCAS Advice Blog | Tariff, Results Day and Clearing",
-  description:
-    "Read UCAS Tariff explainers, Results Day checklists, Clearing strategies and guides on BTEC, T-Levels and IB for students, parents and school advisers.",
-  metadataBase: new URL("https://ucascalculator.com"),
-  alternates: { canonical: "/blogs" },
-  ...socialMetadata({
-    title: "UCAS Advice Blog | Tariff, Results Day and Clearing",
-    description:
-      "Read UCAS Tariff explainers, Results Day checklists, Clearing strategies and guides on BTEC, T-Levels and IB for students, parents and school advisers.",
-    path: "/blogs",
-  }),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const metadata = pageMetadata("/blogs");
+  return (await isBlogLive()) ? metadata : { ...metadata, robots: { index: false, follow: true } };
+}
 
 export const revalidate = 60;
 
@@ -34,15 +26,14 @@ export default async function BlogIndexPage() {
           UCAS Blog
         </p>
         <h1 className="mt-3 text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl dark:text-zinc-50">
-          Tariff qualification guides
+          UCAS Advice Blog
         </h1>
         <p className="mt-5 text-lg leading-8 text-zinc-600 dark:text-zinc-300">
-          UCASCalculator.com writes long-form, fact-checked UCAS advice — always rooted in
-          the official 2017-reform Tariff table, real offer data and Results Day experience.
-          No hype, no affiliate links, nothing behind a signup wall.
+          Guides on UCAS points, results day and clearing for students, parents and advisers.
         </p>
       </header>
 
+      {posts.length > 0 && (
       <section
         aria-labelledby="posts-heading"
         className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
@@ -50,16 +41,7 @@ export default async function BlogIndexPage() {
         <h2 id="posts-heading" className="sr-only">
           Latest blog posts
         </h2>
-        {posts.length === 0 ? (
-          <p className="col-span-full rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 p-8 text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
-            No blog posts published yet. Add posts in{" "}
-            <Link href="/studio" className="font-medium text-indigo-600 underline dark:text-indigo-400">
-              Sanity Studio
-            </Link>
-            .
-          </p>
-        ) : (
-          posts.map((p) => (
+        {posts.map((p) => (
             <article
               key={p._id}
               className="group relative flex flex-col rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950"
@@ -105,20 +87,19 @@ export default async function BlogIndexPage() {
                 </Link>
               </div>
             </article>
-          ))
-        )}
+          ))}
       </section>
+      )}
 
       <section className="mt-16 rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-violet-50 p-8 sm:p-10 dark:border-indigo-900/40 dark:from-indigo-950/40 dark:to-violet-950/30">
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-              Get an exact UCAS Tariff total for your grades in under 30 seconds
+              Work out your UCAS points
             </h2>
             <p className="mt-3 text-zinc-700 dark:text-zinc-200">
-              Pop your A-Levels, BTEC, IB, Scottish Highers, T-Levels, Access units or EPQ
-              into the free UCASCalculator tool — every grade uses the exact same 2017-reform
-              Tariff values as the blog posts above.
+              Add your A-Levels, BTEC, IB, Scottish Highers, T-Levels, Access credits or EPQ to the free
+              calculator.
             </p>
           </div>
           <Link

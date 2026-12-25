@@ -1,7 +1,7 @@
 {
   "name": "UCASCalculator.com",
   "short_name": "UCAS Calc",
-  "description": "Free UCAS Tariff points calculator 2025/2026 — A-Level, BTEC, IB, Scottish Highers, T-Levels, Access to HE, EPQ.",
+  "description": "Free UCAS Tariff points calculator for A-Level, BTEC, IB, Scottish Highers, T-Levels, Access to HE, EPQ.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

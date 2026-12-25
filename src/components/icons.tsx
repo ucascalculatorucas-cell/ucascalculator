@@ -1,5 +1,4 @@
 import type { SVGProps } from "react";
-import type { QualificationKey } from "@/lib/ucasTariff";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
@@ -463,7 +462,7 @@ export function QualIcon({
   size,
   className,
 }: {
-  qualKey: QualificationKey | string;
+  qualKey: string;
   size?: number;
   className?: string;
 }) {
@@ -476,11 +475,9 @@ export function QualIcon({
   if (k.startsWith("scottish")) return <IconScottish {...commonProps} />;
   if (k.startsWith("access-to-he") || k.startsWith("access")) return <IconAccess {...commonProps} />;
   if (k === "epq") return <IconEPQ {...commonProps} />;
-  if (k === "ib") return <IconIB {...commonProps} />;
+  if (k.startsWith("ib-")) return <IconIB {...commonProps} />;
   if (k.startsWith("core-maths") || k.includes("maths")) return <IconCalculator {...commonProps} />;
-  if (k.startsWith("irish")) return <IconGlobe {...commonProps} />;
   if (k.startsWith("welsh")) return <IconFlag {...commonProps} />;
-  if (k.startsWith("cambridge-pre-u") || k === "cambridge-pre-u") return <IconCertificate {...commonProps} />;
   return <IconCertificate {...commonProps} />;
 }
 

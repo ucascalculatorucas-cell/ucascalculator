@@ -1,29 +1,8 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/pageMeta";
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
 
-export const metadata: Metadata = {
-  title: "Contact Us | UCAS Tariff Help, Fixes, and Feedback",
-  description:
-    "Get help with UCAS Tariff questions, table corrections, accessibility feedback or privacy requests. We aim to reply within a few working days by email.",
-  alternates: {
-    canonical: "/contact-us",
-  },
-  ...socialMetadata({
-    title: "Contact Us | UCAS Tariff Help, Fixes, and Feedback",
-    description:
-      "Get help with UCAS Tariff questions, table corrections, accessibility feedback or privacy requests. We aim to reply within a few working days by email.",
-    path: "/contact-us",
-  }),
-  robots: {
-    index: true,
-    follow: true,
-    "max-image-preview": "large",
-    "max-snippet": -1,
-    "max-video-preview": -1,
-  },
-};
+export const metadata = pageMetadata("/contact-us");
 
 const HELP_TOPICS = [
   {

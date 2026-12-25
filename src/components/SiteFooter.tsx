@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { IconBrandLogo } from "@/components/icons";
+import { CURRENT_CYCLE, TARIFF_TABLES_NAME } from "@/data/tariff";
+import { isBlogLive } from "@/lib/blog";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const blogLive = await isBlogLive();
   const year = new Date().getFullYear();
   return (
     <footer className="mt-auto border-t border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
@@ -18,8 +21,7 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-3 max-w-xs text-sm text-zinc-600 dark:text-zinc-400">
-              Free, independent UCAS Tariff tools, tables and grade guides for the 2025–2026
-              application cycle and beyond.
+              Free, independent UCAS Tariff tools, tables and grade guides for {CURRENT_CYCLE}.
             </p>
           </div>
 
@@ -41,7 +43,7 @@ export function SiteFooter() {
                   href="/ucas-tariff-points-table"
                   className="text-sm text-zinc-600 transition-colors hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
                 >
-                  Full UCAS Tariff Table (2025/26)
+                  Full UCAS Tariff Table
                 </Link>
               </li>
               <li>
@@ -98,6 +100,7 @@ export function SiteFooter() {
           <div>
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Guides</h2>
             <ul role="list" className="mt-4 space-y-2">
+              {blogLive && (
               <li>
                 <Link
                   href="/blogs"
@@ -106,12 +109,13 @@ export function SiteFooter() {
                   UCAS Advice Blog
                 </Link>
               </li>
+              )}
               <li>
                 <Link
                   href="/ucas-tariff-points-table"
                   className="text-sm text-zinc-600 transition-colors hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
                 >
-                  Full UCAS Tariff Table 2025/2026
+                  Full UCAS Tariff Table
                 </Link>
               </li>
               
@@ -195,7 +199,7 @@ export function SiteFooter() {
             Always confirm entry requirements with UCAS.com and your chosen university.
           </p>
           <p className="text-xs text-zinc-500 dark:text-zinc-500">
-            Figures based on the 2025–2026 UCAS Tariff table.
+            Figures checked against the UCAS {TARIFF_TABLES_NAME}.
           </p>
         </div>
       </div>

@@ -1,11 +1,20 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/pageMeta";
 import Script from "next/script";
 import Link from "next/link";
 import { FullTariffTable } from "@/components/FullTariffTable";
 import {
-  REFERENCE_BENCHMARKS,
-} from "@/lib/ucasTariff";
+  ACCESS,
+  BENCHMARKS,
+  CURRENT_CYCLE,
+  ED,
+  EXT_CERT,
+  gradeList,
+  pts,
+  sumGrades,
+  T_PASS_HIGH,
+  T_PASS_LOW,
+} from "@/data/tariff";
+import { QUALIFICATION_LIST } from "@/lib/ucasTariff";
 import {
   IconTable,
   IconCalculator,
@@ -17,66 +26,34 @@ import {
   IconAccess,
 } from "@/components/icons";
 
-const DATE_PUBLISHED = "2026-08-19";
-const DATE_MODIFIED = "2026-08-21";
+const t = (grade: string) => pts("t-level", grade);
+const smallest = Math.min(...QUALIFICATION_LIST.flatMap((q) => q.grades.map((g) => g.points)));
 
-export const metadata: Metadata = {
-  title: "UCAS Tariff Points Table 2025/26 | Full Searchable",
-  description:
-    "Searchable, sortable UCAS Tariff table for A-Level, BTEC, IB, Scottish Highers, T-Levels, Access to HE, EPQ and more. Official 2025/26 values, free to use.",
-  keywords: [
-    "ucas tariff table",
-    "ucas tariff points table",
-    "ucas points table 2025",
-    "ucas points table 2026",
-    "full ucas tariff table",
-    "complete ucas tariff table",
-    "a level ucas tariff table",
-    "btec ucas tariff table",
-    "ib ucas tariff table",
-    "scottish higher ucas tariff table",
-    "t level ucas tariff table",
-    "access to he ucas tariff table",
-    "epq ucas tariff table",
-    "2017 reform ucas tariff table",
-  ],
-  metadataBase: new URL("https://ucascalculator.com"),
-  alternates: { canonical: "/ucas-tariff-points-table" },
-  ...socialMetadata({
-    title: "UCAS Tariff Points Table 2025/26 | Full Searchable",
-    description:
-      "Searchable, sortable UCAS Tariff table for A-Level, BTEC, IB, Scottish Highers, T-Levels, Access to HE, EPQ and more. Official 2025/26 values, free to use.",
-    path: "/ucas-tariff-points-table",
-  }),
-  robots: {
-    index: true,
-    follow: true,
-    "max-image-preview": "large",
-    "max-snippet": -1,
-    "max-video-preview": -1,
-  },
-};
+const DATE_PUBLISHED = "2026-08-19";
+const DATE_MODIFIED = "2026-12-25";
+
+export const metadata = pageMetadata("/ucas-tariff-points-table");
 
 const FAQ = [
   {
-    q: "What is the official UCAS Tariff table used in 2025 and 2026 entry?",
-    a: "For 2025 and 2026 UK university entry, the active UCAS Tariff table is the compressed 2017-reform scale where an A-Level A* is worth 56 points and AAA equals 144 points. Every value on this page follows that exact 2017 reform scale, cross-checked against the UCAS-published 2025/2026 Tariff document. Any calculator or table still showing A-Level A* as 140 points or AAA as 360 points is using the retired pre-2017 scale and should not be relied upon.",
+    q: "Which UCAS Tariff table does this page use?",
+    a: `This page uses the UCAS Tariff for ${CURRENT_CYCLE}. An A-Level A* is worth ${pts("a-level", "A*")} points and AAA is worth ${sumGrades("AAA")}. A table that shows much higher numbers is using the scale UCAS retired before 2017 entry.`,
   },
   {
-    q: "How do I read the UCAS Tariff points table correctly?",
-    a: "Every row in the table is one single combination of (qualification + grade) mapped to its UCAS points value. Filter by your qualification type using the pills above the table, type a grade letter (for example 'A*') or a points number (for example '56') into the search box to narrow to the rows you care about, then click any column header (Qualification, Grade, UCAS Points) to sort ascending or descending. The table lists whole-grade values (A to D) for both Scottish Highers and Scottish Advanced Highers.",
+    q: "How do I read the UCAS Tariff points table?",
+    a: "Each row is one grade in one qualification, with its points. Use the buttons above the table to show one qualification, search for a grade or a number of points, or click a column header to sort.",
   },
   {
-    q: "Are BTEC Nationals on the same 1:1 per-unit scale as A-Levels in the Tariff table?",
-    a: "Yes. The 2017 UCAS Tariff reform mapped BTEC National grade letters per A-Level-sized unit at exact 1:1 parity with A-Levels. BTEC Subsidiary Diploma D* = 56 points = A-Level A*, BTEC Subsidiary D = 48 points = A-Level A, BTEC Subsidiary M = 32 points = A-Level C, BTEC Subsidiary P = 16 points = A-Level E. The BTEC National Extended Diploma is sized as three A-Level equivalent units so D*D*D* Extended = 168 points = A*A*A*; the Diploma = two units; the 90-credit Certificate = half a unit. All four standard sizes are listed in the filterable table on this page.",
+    q: "Are BTEC Nationals worth the same as A-Levels in the Tariff table?",
+    a: `It depends on the size of the BTEC. The Extended Certificate is the size of one A-Level: D* is ${pts(EXT_CERT, "D*")} points (A*), D is ${pts(EXT_CERT, "D")} (A), M is ${pts(EXT_CERT, "M")} (C) and P is ${pts(EXT_CERT, "P")} (E). The Extended Diploma is the size of three A-Levels, so D*D*D* is ${pts(ED, "D*D*D*")} points, the same as A*A*A*.`,
   },
   {
     q: "How are Scottish Highers and Advanced Highers shown in the Tariff table?",
-    a: "Scottish Highers and Advanced Highers each have one Tariff value per grade letter, and the two levels use different scales. Higher: A = 33, B = 27, C = 21, D = 15 points. Advanced Higher: A = 56 (A-Level A* equivalent), B = 48, C = 40, D = 32 points. Make sure you read the Higher and Advanced Higher rows separately, because an Advanced Higher A is worth 23 more points than a Higher A.",
+    a: `Each grade has one value, and the two levels have different scales. Higher: ${gradeList("scottish-higher")}. Advanced Higher: ${gradeList("scottish-advanced-higher")}.`,
   },
   {
-    q: "What are the maximum and minimum UCAS Tariff points in the 2025/26 table?",
-    a: "The smallest nonzero Tariff value currently listed in the official 2025/26 table for a common Level 3 qualification is 6 points (for example AS-Level E, Core Maths E, IB SL 3 or Pre-U Short Course P3). The maximum single-qualification headline values on the 2017 reform scale are 168 points each for A*A*A* across three A-Levels, BTEC Extended Diploma D*D*D* and a T-Level Distinction*; 45 Distinctions on an Access to HE Diploma is worth 144 points. The realistic ceiling for a typical three-A-Level-plus-EPQ applicant is approximately 196 Tariff points total (A*A*A* 168 + EPQ A* 28).",
+    q: "What are the highest and lowest UCAS points in the table?",
+    a: `The lowest value for a single grade is ${smallest} points. The highest is ${pts(ED, "D*D*D*")}, for a BTEC Extended Diploma at D*D*D* or a T-Level at Distinction*. Three A-Levels at A*A*A* add up to the same ${sumGrades("A*A*A*")} points. An Access to HE Diploma is worth up to ${ACCESS.max}.`,
   },
 ];
 
@@ -87,9 +64,9 @@ export default function UcasTariffTablePage() {
         {JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebPage",
-          name: "UCAS Tariff Points Table 2025/2026",
+          name: `UCAS Tariff Points Table, ${CURRENT_CYCLE}`,
           description:
-            "Complete, searchable, sortable HTML UCAS Tariff table for 2025/26. A-Level, AS, BTEC Nationals (all sizes QCF and RQF), IB HL + SL + EE/TOK, Scottish Higher and Adv Higher, T-Levels full and core, Access to HE D/M/P combinations, EPQ, Welsh Bacc, Irish Leaving Cert, Cambridge Pre-U, Core Maths and OCR Cambridge Technicals.",
+            `Searchable, sortable UCAS Tariff table for ${CURRENT_CYCLE}: A-Level, AS, BTEC Nationals, T Level, IB, Scottish Highers, Access to HE, EPQ, Core Maths and Welsh Bacc.`,
           url: "https://ucascalculator.com/ucas-tariff-points-table",
           datePublished: DATE_PUBLISHED,
           dateModified: DATE_MODIFIED,
@@ -157,24 +134,22 @@ export default function UcasTariffTablePage() {
           <div className="flex items-center gap-3 text-indigo-600 dark:text-indigo-400" aria-hidden>
             <IconTable size={32} />
             <p className="text-xs font-semibold uppercase tracking-wider">
-              Complete 2025/2026 UCAS Tariff
+              UCAS Tariff: {CURRENT_CYCLE}
             </p>
           </div>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl lg:text-5xl dark:text-zinc-50">
             UCAS Tariff Points Table
           </h1>
           <p className="mt-4 text-base leading-7 text-zinc-600 sm:text-lg dark:text-zinc-300">
-            The official 2017-reform UCAS Tariff lookup table for every major UK Level 3
-            qualification used in the 2025 and 2026 application cycles. Filter by qualification,
-            search by grade or exact points number, and click any column header to sort. Every
-            figure cross-checked against the UCAS-published 2025/26 Tariff document.
+            UCAS Tariff points for {CURRENT_CYCLE}. Filter by qualification, search for a grade or a
+            number of points, and click any column header to sort.
           </p>
           <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-            <strong>Short answer:</strong> In the current scale an A-Level A* = 56 points, AAA =
-            144 points, A*A*A* = 168 points; BTEC Extended D*D*D* also = 168 points; Scottish
-            Advanced Higher A also = 56 points (same as A-Level A*). T-Level Distinction* =
-            168 points, Distinction = 144, Merit = 120, Pass = 96. Use the filters and sort
-            controls on the full table below to drill into every published row.
+            <strong>Short answer:</strong> an A-Level A* is {pts("a-level", "A*")} points, AAA
+            is {sumGrades("AAA")} and A*A*A* is {sumGrades("A*A*A*")}. A BTEC Extended Diploma at D*D*D* is{" "}
+            {pts(ED, "D*D*D*")}. A Scottish Advanced Higher A is {pts("scottish-advanced-higher", "A")} and a
+            Higher A is {pts("scottish-higher", "A")}. A T-Level is {t("Distinction*")} at Distinction*,{" "}
+            {t("Distinction")} at Distinction and {t("Merit")} at Merit.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -204,34 +179,30 @@ export default function UcasTariffTablePage() {
               What This UCAS Tariff Table Covers
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              This is a single, unified HTML table (not a screenshot) containing every
-              qualification-grade-points combination our free UCAS calculator uses. Use the
-              filter pills and search box to scope the rows, then click the Qualification,
-              Grade or UCAS Points column header to sort ascending or descending. Hover rows
-              to highlight, and every value on the page is directly indexable by search
-              engines and Ctrl-F searchable inside your browser.
+              The table has every qualification and grade that our calculator uses. If your qualification
+              is not listed, use the official UCAS Tariff calculator.
             </p>
 
             <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 lg:gap-5">
               {[
                 {
                   Icon: IconALevel,
-                  title: "A-Level Family",
+                  title: "A-Level and AS-Level",
                   lines: [
-                    "A-Level A*→E (56→16), AS A→E (20→6, no A*)",
-                    "Double Award, A-Level + AS combined variants",
-                    "Same-subject stacking rule (larger only)",
+                    `A-Level: ${gradeList("a-level")}`,
+                    `AS-Level: ${gradeList("as-level")}`,
+                    "AS and A-Level in the same subject: only the higher counts",
                   ],
                   tint: "from-indigo-500 via-violet-500 to-indigo-500",
                   accent: "text-indigo-600 dark:text-indigo-400",
                 },
                 {
                   Icon: IconBTEC,
-                  title: "BTEC Nationals (QCF + RQF)",
+                  title: "BTEC Nationals",
                   lines: [
-                    "Extended Diploma, Diploma, Subsidiary, Certificate, 90-credit",
-                    "Award, ExtCert, Found Dip, 540 Diploma sizes",
-                    "Per-unit D*/D/M/P maps 1:1 to A-Level letters",
+                    "Extended Diploma, Diploma and Foundation Diploma",
+                    "Extended Certificate and Certificate",
+                    `Extended Certificate: ${gradeList(EXT_CERT)}`,
                   ],
                   tint: "from-fuchsia-500 via-pink-500 to-fuchsia-500",
                   accent: "text-fuchsia-600 dark:text-fuchsia-400",
@@ -240,42 +211,42 @@ export default function UcasTariffTablePage() {
                   Icon: IconIB,
                   title: "IB Diploma Programme",
                   lines: [
-                    "HL 7→3 (56→12), SL 7→3 (28→6) with exact per-grade values",
-                    "EE / TOK individual certificates A→E (12→4)",
-                    "IBCP Reflective Project, Language Dev, CP Core",
+                    `HL: ${gradeList("ib-higher-level")}`,
+                    `SL: ${gradeList("ib-standard-level")}`,
+                    "Extended Essay and Theory of Knowledge, listed separately",
                   ],
                   tint: "from-emerald-500 via-teal-500 to-emerald-500",
                   accent: "text-emerald-600 dark:text-emerald-400",
                 },
                 {
                   Icon: IconScottish,
-                  title: "Scottish Highers + Adv. Higher",
+                  title: "Scottish Highers and Advanced Highers",
                   lines: [
-                    "Whole-grade values for Higher and Adv Higher, A→D",
-                    "Higher A=33, B=27, C=21, D=15",
-                    "Adv Higher A=56, B=48, C=40, D=32",
+                    `Higher: ${gradeList("scottish-higher")}`,
+                    `Advanced Higher: ${gradeList("scottish-advanced-higher")}`,
                   ],
                   tint: "from-amber-500 via-orange-500 to-amber-500",
                   accent: "text-amber-600 dark:text-amber-400",
                 },
                 {
                   Icon: IconTLevel,
-                  title: "T-Levels + Vocational",
+                  title: "T-Levels",
                   lines: [
-                    "Full T-Level D*=168 → Near Pass=72",
-                    "T-Level Core component partial scale (half size)",
-                    "OCR Cambridge Technicals 1U, 2U, 3U",
+                    `Distinction* ${t("Distinction*")}, Distinction ${t("Distinction")}, Merit ${t("Merit")}`,
+                    `${T_PASS_HIGH}: ${t(T_PASS_HIGH)}`,
+                    `${T_PASS_LOW}: ${t(T_PASS_LOW)}`,
                   ],
                   tint: "from-rose-500 via-red-500 to-rose-500",
                   accent: "text-rose-600 dark:text-rose-400",
                 },
                 {
                   Icon: IconAccess,
-                  title: "Access, EPQ, Wales, Ireland, Pre-U",
+                  title: "Access, EPQ, Core Maths and Welsh Bacc",
                   lines: [
-                    "Access 45-credit D/M/P 8 combinations (144→48)",
-                    "EPQ A*→E (28→8), Welsh Bacc Adv/Core Skills",
-                    "Irish Leaving Cert H/O bands, Cambridge Pre-U",
+                    `Access to HE: all ${ACCESS.profiles.length} credit combinations, ${ACCESS.min} to ${ACCESS.max} points`,
+                    `EPQ: ${gradeList("epq")}`,
+                    `Core Maths: ${gradeList("core-maths")}`,
+                    `Welsh Bacc Advanced Skills Challenge Certificate: ${gradeList("welsh-bacc-advanced-skills-challenge")}`,
                   ],
                   tint: "from-violet-500 via-indigo-500 to-violet-500",
                   accent: "text-violet-600 dark:text-violet-400",
@@ -316,20 +287,18 @@ export default function UcasTariffTablePage() {
               id="ref-heading"
               className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50"
             >
-              Reference Benchmarks — Common UCAS Tariff Thresholds
+              Common UCAS Points Totals
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              The most commonly cited UCAS Tariff thresholds from the full 2025/26 table with
-              their three-A-Level equivalents and typical university context. Use the
-              benchmarks as a quick reality-check before drilling into the complete sortable
-              table below.
+              These are the totals for common sets of three A-Level grades, with BTEC and T-Level results
+              that are worth exactly the same.
             </p>
 
             <div className="mt-5 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm sm:mt-6 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
                 <table className="min-w-full border-collapse text-xs sm:text-sm">
                   <caption className="sr-only">
-                    Common UCAS Tariff points reference benchmarks 2025/26
+                    UCAS points for common A-Level grade sets, {CURRENT_CYCLE}
                   </caption>
                   <thead className="bg-zinc-100 dark:bg-zinc-800">
                     <tr>
@@ -343,18 +312,18 @@ export default function UcasTariffTablePage() {
                         scope="col"
                         className="px-3 py-2.5 text-left font-semibold text-zinc-900 sm:px-4 sm:py-3 dark:text-zinc-50"
                       >
-                        A-Level (3) eq.
+                        Three A-Levels
                       </th>
                       <th
                         scope="col"
                         className="px-3 py-2.5 text-left font-semibold text-zinc-900 sm:px-4 sm:py-3 dark:text-zinc-50"
                       >
-                        Typical UK university course context
+                        Same points as
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                    {REFERENCE_BENCHMARKS.map((b) => (
+                    {BENCHMARKS.map((b) => (
                       <tr key={b.points}>
                         <td className="px-3 py-2.5 font-semibold tabular-nums text-zinc-900 sm:px-4 sm:py-3 dark:text-zinc-50">
                           <span className="inline-flex rounded-md bg-indigo-50 px-2 py-0.5 text-[13px] font-semibold text-indigo-700 sm:text-sm dark:bg-indigo-500/10 dark:text-indigo-300">
@@ -362,10 +331,10 @@ export default function UcasTariffTablePage() {
                           </span>
                         </td>
                         <td className="px-3 py-2.5 tabular-nums text-zinc-700 sm:px-4 sm:py-3 dark:text-zinc-200">
-                          {b.label}
+                          {b.grades}
                         </td>
                         <td className="px-3 py-2.5 text-[13px] leading-relaxed text-zinc-600 sm:px-4 sm:py-3 sm:text-xs dark:text-zinc-400">
-                          {b.context}
+                          {b.same}
                         </td>
                       </tr>
                     ))}
@@ -387,27 +356,26 @@ export default function UcasTariffTablePage() {
               How to Correctly Use the UCAS Tariff Table for Your Application
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              Reading the raw Tariff table is only the first step. The rules below determine
-              whether a given points total actually counts towards a university offer.
+              Finding your points is the first step. These rules decide whether they count towards an offer.
             </p>
 
             <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-5">
               {[
                 {
                   title: "Same-subject stacking rule",
-                  body: "If an AS and a full A-Level are in the same subject, only the larger A-Level value counts. Do not double-count both rows from the table.",
+                  body: "If you hold an AS and an A-Level in the same subject, only the higher one counts. Do not add both rows together.",
                 },
                 {
                   title: "Qualification size matters",
-                  body: "A BTEC Subsidiary = 1 unit, Diploma = 2 units, Extended = 3 units, Certificate = ½ unit. Tariff scales proportionally with size, not just letter.",
+                  body: "A BTEC Extended Diploma is the size of three A-Levels and an Extended Certificate is the size of one, so the same letter grade is worth more in a bigger qualification.",
                 },
                 {
-                  title: "University capping rules",
-                  body: "Most courses cap at the equivalent of three A-Levels. EPQ, Core Maths and extra AS subjects sometimes count, sometimes don't — always check the course.",
+                  title: "Universities set their own rules",
+                  body: "Many offers are based on the equivalent of three A-Levels. EPQ, Core Maths and extra AS subjects count at some universities and not at others, so check the course page.",
                 },
                 {
-                  title: "Subject-specific minima override points",
-                  body: "A 152-point total combined from BTEC + EPQ is not equivalent to A*AA at Chemistry for a medicine course, even if the Tariff matches.",
+                  title: "Points do not replace subject requirements",
+                  body: "A course can ask for certain subjects and grades. Reaching the points total does not meet the offer if you miss one of those.",
                 },
               ].map((c) => (
                 <div
@@ -479,7 +447,7 @@ export default function UcasTariffTablePage() {
                   A-Level UCAS Points Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  A*→E exact Tariff, AS-Level values, resit and double-count rules, equivalence.
+                  A-Level and AS points for every grade, with counting rules.
                 </p>
               </Link>
               <Link
@@ -491,8 +459,7 @@ export default function UcasTariffTablePage() {
                   BTEC UCAS Points Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  Extended / Diploma / Subsidiary / Certificate sizes, QCF vs RQF, A-Level
-                  equivalence.
+                  Points for every BTEC National size, compared with A-Levels.
                 </p>
               </Link>
               <Link
@@ -504,8 +471,7 @@ export default function UcasTariffTablePage() {
                   IB UCAS Points Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  HL and SL grade-by-grade Tariff, individual EE / TOK certificate points, IB
-                  to A-Level.
+                  Points for HL, SL, Extended Essay and Theory of Knowledge.
                 </p>
               </Link>
               <Link
@@ -532,8 +498,7 @@ export default function UcasTariffTablePage() {
                   T-Level UCAS Points Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  Full D*→Near Pass table, Core component partial Tariff, university acceptance
-                  FAQ.
+                  Points for every overall T-Level grade.
                 </p>
               </Link>
               <Link
@@ -545,7 +510,7 @@ export default function UcasTariffTablePage() {
                   Access to HE &amp; EPQ UCAS Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  45-credit Access D/M/P combinations, EPQ A*→E, Russell Group EPQ rules.
+                  Every Access credit combination and EPQ grade.
                 </p>
               </Link>
             </div>

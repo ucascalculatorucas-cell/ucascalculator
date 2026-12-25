@@ -1,126 +1,71 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/pageMeta";
 import Script from "next/script";
 import Link from "next/link";
 import { IconBTEC, IconCalculator, IconTable, IconALevel, IconScottish } from "@/components/icons";
+import { ValueBars } from "@/components/ValueBars";
+import { UniversitiesDecideNote } from "@/components/UniversitiesDecideNote";
 import {
-  BTEC_EXTENDED,
-  BTEC_DIPLOMA,
-  BTEC_SUBSIDIARY,
-  BTEC_CERTIFICATE,
+  A_LEVEL_SIZED,
+  aLevelSet,
+  CERT,
+  CURRENT_CYCLE,
+  DIPLOMA,
+  ED,
+  EXT_CERT,
+  FOUNDATION,
+  gradeList,
+  pts,
+  qualification,
+  sumGrades,
+  valueBars,
 } from "@/data/tariff";
 
-export const metadata: Metadata = {
-  title: "BTEC UCAS Points 2025/26 | All Four Size Lookup Tables",
-  description:
-    "BTEC National UCAS points for Extended Diploma, Diploma, Subsidiary and Certificate sizes. Grade-by-grade tables, QCF vs RQF notes and A-Level equivalence.",
-  keywords: [
-    "btec ucas points",
-    "btec extended diploma ucas points",
-    "btec diploma ucas points",
-    "btec subsidiary diploma ucas points",
-    "btec 90 credit certificate ucas points",
-    "btec ddd ucas points",
-    "btec dmd ucas points",
-    "btec qcf vs rqf ucas tariff",
-    "btec to a level ucas equivalence",
-    "what is a btec distinction worth in ucas points",
-    "btec national ucas points 2025",
-  ],
-  metadataBase: new URL("https://ucascalculator.com"),
-  alternates: { canonical: "/btec-ucas-points" },
-  ...socialMetadata({
-    title: "BTEC UCAS Points 2025/26 | All Four Size Lookup Tables",
-    description:
-      "BTEC National UCAS points for Extended Diploma, Diploma, Subsidiary and Certificate sizes. Grade-by-grade tables, QCF vs RQF notes and A-Level equivalence.",
-    path: "/btec-ucas-points",
-  }),
-  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-};
+const ed = (grade: string) => pts(ED, grade);
+const single = (grade: string) => pts(EXT_CERT, grade);
+
+export const metadata = pageMetadata("/btec-ucas-points");
 
 const DATE_PUBLISHED = "2026-06-01";
-const DATE_MODIFIED = "2026-08-20";
+const DATE_MODIFIED = "2026-12-25";
 
 const FAQ = [
   {
     q: "How many UCAS points is a BTEC Distinction (D) vs Distinction* (D*)?",
-    a: "Per A-Level-sized BTEC unit, a Distinction* grade equals 56 UCAS points (identical to an A-Level A*) and a Distinction equals 48 points (identical to an A-Level A). The per-unit values scale across all BTEC package sizes: Subsidiary Diploma (one unit), Diploma (two) and Extended Diploma (three).",
+    a: `It depends on the size of the BTEC. For the Extended Certificate, which is the size of one A-Level, D* is ${single("D*")} points (the same as an A-Level A*) and D is ${single("D")} points (the same as an A-Level A). For the Foundation Diploma, D* is ${pts(FOUNDATION, "D*")} and D is ${pts(FOUNDATION, "D")}.`,
   },
   {
     q: "Is BTEC DDD equal to A-Level AAA in UCAS points?",
-    a: "Yes — a BTEC National Extended Diploma at DDD is worth 144 UCAS points, exactly the same Tariff total as three linear A-Levels at AAA. Likewise D*D*D* Extended Diploma = 168 points = A*A*A*, MMM Extended Diploma = 96 points = CCC and PPP Extended Diploma = 48 points.",
+    a: `Yes. A BTEC National Extended Diploma at DDD is ${ed("DDD")} UCAS points and AAA at A-Level is ${sumGrades("AAA")}. D*D*D* is ${ed("D*D*D*")} points, the same as A*A*A*. MMM is ${ed("MMM")}, the same as CCC, and PPP is ${ed("PPP")}, the same as EEE.`,
   },
   {
-    q: "Are BTEC QCF and BTEC RQF qualifications tariffed differently by UCAS?",
-    a: "For the four standard National-level BTEC sizes (Certificate, Subsidiary, Diploma, Extended) UCAS uses the same grade-to-point mapping for both the older QCF specification and the current RQF specification at identical sizes. Differences between QCF and RQF matter at unit count and GLH boundaries, not for the headline grade Tariff values listed on this page.",
+    q: "Which BTEC size do I have?",
+    a: "Check the full title on your certificate or statement of results. The BTEC Nationals on this page are the Extended Diploma, Diploma, Foundation Diploma, Extended Certificate and Certificate. If your title is not one of these, use the official UCAS Tariff calculator.",
   },
   {
     q: "Do universities accept BTEC Tariff points the same way they accept A-Levels?",
-    a: "Most post-1992, mid-tariff and vocational-focused universities accept BTEC Tariff points on a 1:1 basis with A-Levels for vocational, applied-science, health, social care, art, design, media, sport, business and engineering courses. Russell Group and high-tariff STEM courses may set specific A-Level requirements alongside, or instead of, a BTEC — always check the individual course page.",
+    a: "Some do and some do not. The points are the same, but each university decides which qualifications it accepts. Some courses ask for certain A-Level subjects alongside or instead of a BTEC, so always check the course page.",
   },
 ];
 
-const extendedEq: Record<string, string> = {
-  "D*D*D*": "A*A*A* (max three A-Levels)",
-  "D*D*D": "A*A*A",
-  "D*DD": "A*AA",
-  DDD: "AAA",
-  DDM: "ABB",
-  DMM: "BBC (common clearing baseline)",
-  MMM: "CCC (foundation year standard)",
-  MMP: "80 points — below CCC",
-  MPP: "64 points — foundation-year level",
-  PPP: "48 points — three A-Level E grades (EEE)",
-};
+/** Largest first. Sizes and points come from the data. */
+const SIZES = [
+  { id: ED, name: "Extended Diploma", accent: "from-fuchsia-600 to-pink-600" },
+  { id: DIPLOMA, name: "Diploma", accent: "from-violet-600 to-fuchsia-600" },
+  { id: FOUNDATION, name: "Foundation Diploma", accent: "from-purple-600 to-violet-600" },
+  { id: EXT_CERT, name: "Extended Certificate", accent: "from-indigo-600 to-violet-600" },
+  { id: CERT, name: "Certificate", accent: "from-sky-600 to-indigo-600" },
+].map((s) => {
+  const { grades, sizeInALevels } = qualification(s.id);
+  return {
+    ...s,
+    grades,
+    sizeInALevels,
+    size: `Size of ${sizeInALevels} A-Level${sizeInALevels === "1" ? "" : "s"}`,
+  };
+});
 
-const diplomaEq: Record<string, string> = {
-  "D*D*": "≈ BBC / Subsidiary D* + Subsidiary D*",
-  "D*D": "≈ BCC",
-  DD: "≈ two A-Levels AA",
-  DM: "≈ two A-Levels BB",
-  MM: "≈ two A-Levels CC",
-  MP: "≈ two A-Levels DD",
-  PP: "≈ two A-Levels EE",
-};
-
-const subsidiaryEq: Record<string, string> = {
-  "D*": "A-Level A* / Scottish Adv Higher A",
-  D: "A-Level A / Scottish Adv Higher B",
-  M: "A-Level C / IB HL 5 / Scottish Adv Higher D",
-  P: "A-Level E / EPQ C",
-};
-
-const certEq: Record<string, string> = {
-  "D*": "≈ EPQ A* / IB SL 7",
-  D: "≈ EPQ A / IB SL 6",
-  M: "≈ EPQ C / IB SL 5",
-  P: "≈ EPQ E",
-};
-
-const withEq = (table: Record<string, number>, eq: Record<string, string>) =>
-  Object.entries(table).map(([grade, points]) => ({ grade, points, eq: eq[grade] ?? "" }));
-
-const btecExtended = withEq(BTEC_EXTENDED, extendedEq);
-const btecDiploma = withEq(BTEC_DIPLOMA, diplomaEq);
-const btecSubsidiary = withEq(BTEC_SUBSIDIARY, subsidiaryEq);
-const btecCert = withEq(BTEC_CERTIFICATE, certEq);
-function SizeTable({
-  title,
-  rows,
-  id,
-  heading,
-  units,
-  credits,
-  glh,
-}: {
-  title: string;
-  rows: { grade: string; points: number; eq: string }[];
-  id: string;
-  heading: string;
-  units: string;
-  credits: string;
-  glh: string;
-}) {
+function SizeTable({ id, name, size, sizeInALevels, grades }: (typeof SIZES)[number]) {
+  const title = `${name} UCAS Points`;
   return (
     <section id={id} aria-labelledby={`${id}-heading`}>
       <h3
@@ -130,21 +75,21 @@ function SizeTable({
         {title}
       </h3>
       <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-        {heading} · {units} · {credits} · {glh}
+        {size}
       </p>
       <div className="mt-4 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <div className="overflow-x-auto">
           <table className="min-w-full border-collapse text-sm">
-            <caption className="sr-only">{title} UCAS Tariff points lookup</caption>
+            <caption className="sr-only">{title}</caption>
             <thead className="bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50">
               <tr>
                 <th scope="col" className="px-5 py-3 text-left font-semibold">BTEC grade</th>
                 <th scope="col" className="px-5 py-3 text-left font-semibold">UCAS points</th>
-                <th scope="col" className="px-5 py-3 text-left font-semibold">A-Level / other equivalence</th>
+                <th scope="col" className="px-5 py-3 text-left font-semibold">Same points as (A-Levels)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              {rows.map((r) => (
+              {grades.map((r) => (
                 <tr key={r.grade} className="text-zinc-800 dark:text-zinc-100">
                   <td className="px-5 py-3 font-semibold tabular-nums">{r.grade}</td>
                   <td className="px-5 py-3 tabular-nums">
@@ -152,7 +97,7 @@ function SizeTable({
                       {r.points}
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-xs leading-6 text-zinc-600 dark:text-zinc-400">{r.eq}</td>
+                  <td className="px-5 py-3 text-xs leading-6 text-zinc-600 dark:text-zinc-400">{aLevelSet(r.points, Number(sizeInALevels)) || "No exact match"}</td>
                 </tr>
               ))}
             </tbody>
@@ -170,17 +115,15 @@ export default function BtecUcasPointsPage() {
         {JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebPage",
-          name: "BTEC UCAS Points 2025/2026 Tariff Tables",
+          name: `BTEC UCAS Points, ${CURRENT_CYCLE}`,
           description:
-            "BTEC National Extended Diploma, Diploma, Subsidiary Diploma and Certificate grade-by-grade UCAS Tariff values with QCF/RQF notes and A-Level equivalence.",
+            `UCAS Tariff points for every BTEC National size and grade, with A-Level equivalents, for ${CURRENT_CYCLE}.`,
           url: "https://ucascalculator.com/btec-ucas-points",
           datePublished: DATE_PUBLISHED,
           dateModified: DATE_MODIFIED,
           inLanguage: "en-GB",
           about: [
             { "@type": "Thing", "name": "BTEC Nationals" },
-            { "@type": "Thing", "name": "BTEC QCF" },
-            { "@type": "Thing", "name": "BTEC RQF" },
           ],
         })}
       </Script>
@@ -217,18 +160,15 @@ export default function BtecUcasPointsPage() {
             BTEC UCAS Points
           </h1>
           <p className="mt-4 text-base leading-7 text-zinc-600 dark:text-zinc-300">
-            Full BTEC National UCAS Tariff tables for the four most common BTEC Level 3
-            package sizes — Extended Diploma, Diploma, Subsidiary Diploma and Certificate. All
-            values follow the official 2017 reform UCAS scale used for 2025 and 2026 entry, with
-            A-Level grade equivalences listed on every row and detailed notes on QCF vs RQF,
-            guided learning hours and common counting mistakes.
+            UCAS Tariff points for every BTEC National size for {CURRENT_CYCLE}: Extended Diploma,
+            Diploma, Foundation Diploma, Extended Certificate and Certificate, with the matching
+            A-Level grades where there is an exact match.
           </p>
           <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-            <strong>Short answer:</strong> A BTEC Subsidiary Diploma (one A-Level sized unit) at
-            Distinction* is worth exactly the same 56 UCAS points as an A-Level A*. A BTEC
-            Extended Diploma (three units) at D*D*D* equals 168 points, identical to A*A*A*, DDD
-            equals 144 = AAA, MMM equals 96 = CCC, PPP equals 48. The BTEC Diploma (two
-            A-Level sized units) uses the same per-grade unit scale doubled.
+            <strong>Short answer:</strong> A BTEC Extended Diploma is worth {ed("D*D*D*")}{" "}
+            points at D*D*D* (the same as A*A*A*), {ed("DDD")} at DDD (AAA), {ed("MMM")} at MMM (CCC) and{" "}
+            {ed("PPP")} at PPP (EEE). A BTEC Extended Certificate, the size of one A-Level, is worth{" "}
+            {single("D*")} points at D*, the same as an A-Level A*.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -255,67 +195,28 @@ export default function BtecUcasPointsPage() {
               BTEC Package Sizes
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              BTEC Nationals are offered in four standard sizes and the Tariff value scales
-              proportionally with the number of A-Level sized units in each package. The unit
-              letter grade (D*, D, M, P) always means the same per unit — D* = 56 points, D = 48,
-              M = 32, P = 16 — then multiply by the number of units in the package.
+              BTEC Nationals come in five sizes. The bigger the qualification, the more points each
+              overall grade is worth. For the Extended Certificate, the size of one A-Level, the points
+              are {gradeList(EXT_CERT)}.
             </p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { name: "Extended Diploma", size: "3 A-Level units", credits: "120", glh: "1080", accent: "from-fuchsia-600 to-pink-600", example: "D*D*D* = 168" },
-                { name: "Diploma", size: "2 A-Level units", credits: "80", glh: "720", accent: "from-violet-600 to-fuchsia-600", example: "D*D* = 112" },
-                { name: "Subsidiary Diploma", size: "1 A-Level unit", credits: "40", glh: "360", accent: "from-indigo-600 to-violet-600", example: "D* = 56" },
-                { name: "Certificate", size: "½ A-Level unit", credits: "20", glh: "180", accent: "from-sky-600 to-indigo-600", example: "D* = 28" },
-              ].map((s) => (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {SIZES.map((s) => (
                 <div key={s.name} className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <div aria-hidden className={`h-1 w-full bg-gradient-to-r ${s.accent}`} />
                   <div className="p-5">
                     <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">{s.name}</h3>
-                    <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{s.size} · {s.credits} credits · {s.glh} GLH</p>
-                    <p className="mt-3 font-semibold tabular-nums text-fuchsia-700 dark:text-fuchsia-400">{s.example}</p>
+                    <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{s.size}</p>
+                    <p className="mt-3 font-semibold tabular-nums text-fuchsia-700 dark:text-fuchsia-400">{s.grades[0].grade} = {s.grades[0].points}</p>
                   </div>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* Four tables */}
-          <SizeTable
-            id="btec-extended"
-            title="Extended Diploma UCAS Points"
-            heading="Most common BTEC size for a full two-year Level 3 programme — used directly as a three-A-Level substitute offer."
-            units="3 A-Level units"
-            credits="120 credits"
-            glh="~1080 guided learning hours"
-            rows={btecExtended}
-          />
-          <SizeTable
-            id="btec-diploma"
-            title="Diploma UCAS Points"
-            heading="Often combined with one A-Level subject at Sixth Form to make a standard three-unit academic profile."
-            units="2 A-Level units"
-            credits="80 credits"
-            glh="~720 GLH"
-            rows={btecDiploma}
-          />
-          <SizeTable
-            id="btec-subsidiary"
-            title="Subsidiary Diploma UCAS Points"
-            heading="Single BTEC unit — frequently paired with two A-Levels for a mixed applied/academic offer."
-            units="1 A-Level unit"
-            credits="40 credits"
-            glh="~360 GLH"
-            rows={btecSubsidiary}
-          />
-          <SizeTable
-            id="btec-cert"
-            title="Certificate UCAS Points"
-            heading="BTEC 90-credit Certificate / National Certificate at half an A-Level size."
-            units="½ A-Level unit"
-            credits="20 credits"
-            glh="~180 GLH"
-            rows={btecCert}
-          />
+          {SIZES.map((s) => (
+            <SizeTable key={s.id} {...s} />
+          ))}
+          <UniversitiesDecideNote />
 
           {/* A-Level Equivalence Bars */}
           <section id="a-level-equiv" aria-labelledby="equiv-heading">
@@ -326,55 +227,10 @@ export default function BtecUcasPointsPage() {
               BTEC to A-Level Equivalence
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              The Subsidiary Diploma is BTEC&apos;s direct one-to-one A-Level sized package, so
-              the chart below shows how BTEC letter grades, A-Level letter grades and Scottish
-              Advanced Higher grades compare on the same 16–56 points scale.
+              The Extended Certificate is the same size as one A-Level, so this chart compares it grade
+              by grade with A-Levels, IB Higher Level and Scottish Advanced Highers.
             </p>
-            <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
-              <ul role="list" className="space-y-5">
-                {[
-                  { label: "BTEC D* / A-Level A* / Adv Higher A", bar: 100, points: 56, color: "from-fuchsia-600 via-pink-600 to-rose-600" },
-                  { label: "BTEC D / A-Level A / Adv Higher B", bar: 85, points: 48, color: "from-indigo-600 via-violet-600 to-fuchsia-600" },
-                  { label: "A-Level B / Adv Higher C", bar: 71, points: 40, color: "from-sky-600 via-blue-600 to-indigo-600" },
-                  { label: "BTEC M / A-Level C / Adv Higher D", bar: 57, points: 32, color: "from-emerald-600 via-teal-600 to-sky-600" },
-                  { label: "BTEC P / A-Level E", bar: 28, points: 16, color: "from-rose-600 via-red-600 to-orange-600" },
-                ].map((row) => (
-                  <li key={row.label}>
-                    <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                      <span>{row.label}</span>
-                      <span className="tabular-nums">{row.points} pts</span>
-                    </div>
-                    <div aria-hidden className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                      <div className={`h-full rounded-full bg-gradient-to-r ${row.color}`} style={{ width: `${row.bar}%` }} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-
-          {/* QCF vs RQF */}
-          <section id="qcf-vs-rqf" aria-labelledby="qcf-heading">
-            <h2
-              id="qcf-heading"
-              className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50"
-            >
-              BTEC QCF vs RQF
-            </h2>
-            <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              BTEC Nationals were redeveloped from the older Qualifications and Credit Framework
-              (QCF) into the Regulated Qualifications Framework (RQF) starting in 2016. Because
-              the four standard package sizes (Certificate, Subsidiary, Diploma, Extended)
-              retained the same GLH and credit counts at the headline level, UCAS maps the
-              corresponding D* / D / M / P grades to identical Tariff values across both QCF and
-              RQF for those four sizes.
-            </p>
-            <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              QCF-specific variants such as the QCF 90-Credit Certificate, QCF National Award,
-              QCF National Extended Certificate and the 540-credit Diploma do have different
-              Tariff values from the four standard RQF sizes. Always check the exact qualification
-              title (not just the acronym BTEC) when applying.
-            </p>
+            <ValueBars rows={valueBars(A_LEVEL_SIZED)} />
           </section>
 
           {/* FAQ */}
@@ -409,7 +265,7 @@ export default function BtecUcasPointsPage() {
               >
                 <IconALevel size={24} className="text-indigo-600 dark:text-indigo-400" />
                 <h3 className="mt-3 text-base font-bold text-zinc-900 group-hover:text-indigo-600 dark:text-zinc-50 dark:group-hover:text-indigo-400">A-Level Guide</h3>
-                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">A* through E exact A-Level and AS values with grade-combination totals.</p>
+                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">A-Level and AS points for every grade, with three-subject totals.</p>
               </Link>
               <Link
                 href="/scottish-highers-ucas-points"
@@ -425,7 +281,7 @@ export default function BtecUcasPointsPage() {
               >
                 <IconTable size={24} className="text-violet-600 dark:text-violet-400" />
                 <h3 className="mt-3 text-base font-bold text-zinc-900 group-hover:text-violet-600 dark:text-zinc-50 dark:group-hover:text-violet-400">Access &amp; EPQ Guide</h3>
-                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">Mature student Access Diploma D/M/P combinations plus EPQ and Welsh Bacc Tariff values.</p>
+                <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">Access Diploma credit combinations, plus EPQ and Welsh Bacc points.</p>
               </Link>
             </div>
           </section>

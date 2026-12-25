@@ -1,72 +1,54 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/pageMeta";
 import Script from "next/script";
 import Link from "next/link";
 import { IconALevel, IconCalculator, IconTable, IconBTEC, IconIB } from "@/components/icons";
-import { A_LEVEL, AS_LEVEL } from "@/data/tariff";
+import { ValueBars } from "@/components/ValueBars";
+import { UniversitiesDecideNote } from "@/components/UniversitiesDecideNote";
+import {
+  A_LEVEL_SIZED,
+  CURRENT_CYCLE,
+  gradeList,
+  pts,
+  qualification,
+  sumGrades,
+  valueBars,
+} from "@/data/tariff";
 
-export const metadata: Metadata = {
-  title: "A-Level UCAS Points 2025/26 | Full Grade Lookup Table",
-  description:
-    "Look up A-Level UCAS Tariff points from A* to E, AS-Level values, grade equivalences and counting rules for 2025 and 2026 university entry. Free official table.",
-  keywords: [
-    "a level ucas points",
-    "a level ucas points 2025",
-    "a level ucas tariff points",
-    "ucas points a level grades",
-    "aaa ucas points",
-    "a star a level ucas points",
-    "as level ucas points",
-    "how many ucas points is a* a a b b c",
-    "2017 ucas tariff a level",
-    "old vs new ucas points a level",
-    "ucas tariff a level equivalence chart",
-  ],
-  metadataBase: new URL("https://ucascalculator.com"),
-  alternates: { canonical: "/a-level-ucas-points" },
-  ...socialMetadata({
-    title: "A-Level UCAS Points 2025/26 | Full Grade Lookup Table",
-    description:
-      "Look up A-Level UCAS Tariff points from A* to E, AS-Level values, grade equivalences and counting rules for 2025 and 2026 university entry. Free official table.",
-    path: "/a-level-ucas-points",
-  }),
-  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-};
+const a = (grade: string) => pts("a-level", grade);
+const as = (grade: string) => pts("as-level", grade);
+
+export const metadata = pageMetadata("/a-level-ucas-points");
 
 const DATE_PUBLISHED = "2026-06-01";
-const DATE_MODIFIED = "2026-08-20";
+const DATE_MODIFIED = "2026-12-25";
 
 const FAQ = [
   {
     q: "How many UCAS points is an A-Level A* grade?",
-    a: "An A-Level A* grade is worth exactly 56 UCAS Tariff points on the 2017 reform scale used for 2025 and 2026 entry. This replaces the old pre-2017 figure of 140 points per A* — any site showing 140 points for an A-Level A* is using the retired scale.",
+    a: `An A-Level A* is worth ${a("A*")} UCAS Tariff points for ${CURRENT_CYCLE}. Before 2017 entry UCAS used a different, much larger scale, so any site showing a higher number for an A* is using retired values.`,
   },
   {
     q: "Do AS-Levels count if I continue to full A-Level in the same subject?",
-    a: "No. If you take the same subject from AS-Level to full A-Level, UCAS only counts the larger value (the A-Level grade). You cannot stack or double-count the AS and full A-Level Tariff values for the same subject. Different subjects at AS and full A-Level can both be counted normally.",
+    a: "Not on top of the A-Level. If you hold an AS and an A-Level in the same subject, UCAS counts only the higher of the two. An AS and an A-Level in different subjects both count.",
   },
   {
     q: "How many UCAS points is AAA at A-Level and what is the maximum with three subjects?",
-    a: "AAA at A-Level equals 144 UCAS Tariff points (48 + 48 + 48). The maximum possible Tariff total with three linear A-Levels is A*A*A* = 168 points (56 + 56 + 56). Adding an EPQ A* (28) typically takes a strong three-A-Level profile up to 196 points total.",
+    a: `AAA is ${sumGrades("AAA")} UCAS Tariff points (three times ${a("A")}). The most you can get from three A-Levels is A*A*A*, which is ${sumGrades("A*A*A*")} points. An EPQ at A* adds ${pts("epq", "A*")} points, if the university counts it.`,
   },
   {
     q: "Are A-Level resits and retakes counted differently in the UCAS Tariff?",
-    a: "No. UCAS counts the highest awarded grade per subject regardless of whether it was a first sit or a retake, and the Tariff points value is identical. There is no weighting, penalty or 'retake badge' applied to A-Level resit results in the UCAS Tariff table itself — however a university can choose to set resit rules separately for an individual course offer.",
+    a: "No. The Tariff gives the same points for a grade whether it came from a first sitting or a resit. A university can still set its own resit rules for a course, so check the course page.",
   },
 ];
 
-const aLevelRows = Object.entries(A_LEVEL).map(([grade, points]) => ({
+const aLevelRows = qualification("a-level").grades.map(({ grade, points }) => ({
   grade,
   points,
-  aLabel: grade.repeat(3),
-  aPoints: points * 3,
+  three: grade.repeat(3),
+  threePoints: sumGrades(grade.repeat(3)),
 }));
 
-const asLevelRows = Object.entries(AS_LEVEL).map(([grade, points]) => ({
-  grade,
-  points,
-  aLevelPoints: A_LEVEL[grade],
-}));
+const asLevelRows = qualification("as-level").grades;
 
 export default function ALevelUcasPointsPage() {
   return (
@@ -75,9 +57,9 @@ export default function ALevelUcasPointsPage() {
         {JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebPage",
-          name: "A-Level UCAS Points 2025/2026",
+          name: `A-Level UCAS Points, ${CURRENT_CYCLE}`,
           description:
-            "Grade-by-grade Tariff table for A-Levels (A* to E) and AS-Levels, BTEC Subsidiary Diploma equivalence, and 2017 reform scale rules used for 2025 and 2026 UK university entry.",
+            `A-Level and AS-Level UCAS Tariff points for every grade, with counting rules, for ${CURRENT_CYCLE}.`,
           url: "https://ucascalculator.com/a-level-ucas-points",
           datePublished: DATE_PUBLISHED,
           dateModified: DATE_MODIFIED,
@@ -86,7 +68,6 @@ export default function ALevelUcasPointsPage() {
           about: [
             { "@type": "Thing", "name": "GCE Advanced Level (A-Level)" },
             { "@type": "Thing", "name": "Advanced Subsidiary (AS-Level)" },
-            { "@type": "Thing", "name": "2017 UCAS Tariff reform" },
           ],
         })}
       </Script>
@@ -119,24 +100,22 @@ export default function ALevelUcasPointsPage() {
           <div className="flex items-center gap-3 text-indigo-600 dark:text-indigo-400" aria-hidden>
             <IconALevel size={32} />
             <p className="text-xs font-semibold uppercase tracking-wider">
-              A-Level Guide — 2025/2026 Tariff
+              A-Level Guide: {CURRENT_CYCLE}
             </p>
           </div>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50">
             A-Level UCAS Points
           </h1>
           <p className="mt-4 text-base leading-7 text-zinc-600 dark:text-zinc-300">
-            The official 2017-reform UCAS Tariff values for GCE A-Levels and AS-Levels for the
-            2025 and 2026 application cycles. Exact grade-by-grade lookup table, AS-Level
-            points, visual A-Level equivalence charts across BTEC and IB, and the
+            UCAS Tariff points for every A-Level and AS-Level grade for {CURRENT_CYCLE}, with
+            three-subject totals, a comparison with BTEC, IB and Scottish Advanced Highers, and the
             counting rules most applicants get wrong.
           </p>
           <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-            <strong>Short answer:</strong> A-Level UCAS points range from 16 for a grade E up to
-            56 for an A*, per subject. A typical three-A-Level offer of AAA equals 144 points on
-            the current scale, A*A*A* equals 168 points, ABB equals 128 points and BBC equals
-            112 points. AS-Levels have their own scale (A = 20, B = 16, C = 12, D = 10, E = 6; no A*) and can be
-            stacked with full A-Levels only in different subjects.
+            <strong>Short answer:</strong> A-Level UCAS points run from {a("E")} for a
+            grade E to {a("A*")} for an A*, per subject. AAA is {sumGrades("AAA")} points, A*A*A* is{" "}
+            {sumGrades("A*A*A*")}, ABB is {sumGrades("ABB")} and BBC is {sumGrades("BBC")}. AS-Levels
+            have their own scale ({gradeList("as-level")}), and there is no A* at AS.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -164,22 +143,20 @@ export default function ALevelUcasPointsPage() {
               A-Level UCAS Points Grade-by-Grade Table
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              Every linear A-Level grade maps to a fixed UCAS Tariff value on the 2017 reform
-              scale. The right column shows the total Tariff points when a grade is taken
-              three-times as the standard three-A-Level offer.
+              Each A-Level grade has one fixed UCAS Tariff value. The right-hand column shows the total
+              for three A-Levels at the same grade.
             </p>
             <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
                 <table className="min-w-full border-collapse text-sm">
                   <caption className="sr-only">
-                    A-Level grade to UCAS Tariff points lookup table — 2017 reform scale
+                    A-Level grade to UCAS Tariff points, {CURRENT_CYCLE}
                   </caption>
                   <thead className="bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50">
                     <tr>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">A-Level grade</th>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">Points per subject</th>
                       <th scope="col" className="px-5 py-3 text-left font-semibold">Three-subject total</th>
-                      <th scope="col" className="px-5 py-3 text-left font-semibold">Typical course benchmark</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -191,15 +168,7 @@ export default function ALevelUcasPointsPage() {
                             {r.points}
                           </span>
                         </td>
-                        <td className="px-5 py-3 tabular-nums">{r.aLabel} = <strong>{r.aPoints}</strong></td>
-                        <td className="px-5 py-3 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                          {r.aPoints >= 160 && "Competitive for medicine, Oxbridge, law, top STEM"}
-                          {r.aPoints === 144 && "Russell Group standard non-vocational baseline"}
-                          {r.aPoints === 120 && "Mid-tariff post-1992 university standard"}
-                          {r.aPoints === 96 && "Common foundation year and extended degree threshold"}
-                          {r.aPoints < 96 && r.aPoints > 48 && "Clearing lower band and select FE to HE routes"}
-                          {r.aPoints === 48 && "Minimum tariffed threshold for three passes"}
-                        </td>
+                        <td className="px-5 py-3 tabular-nums">{r.three} = <strong>{r.threePoints}</strong></td>
                       </tr>
                     ))}
                   </tbody>
@@ -217,9 +186,9 @@ export default function ALevelUcasPointsPage() {
               AS-Level UCAS Points
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              AS-Levels have their own Tariff scale and there is no A* at AS — grade A AS is
-              worth 20 points against 48 for grade A at full A-Level. AS results can be
-              counted towards the Tariff alongside A-Levels only if the subjects are different.
+              An AS-Level is worth about 40% of an A-Level in the UCAS Tariff. Grade A at AS is{" "}
+              {as("A")} points, compared with {a("A")} for grade A at A-Level, and there is no A* at AS.
+              If you hold AS and A-Level in the same subject, only the higher one counts.
             </p>
             <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
               <div className="overflow-x-auto">
@@ -242,8 +211,7 @@ export default function ALevelUcasPointsPage() {
                           </span>
                         </td>
                         <td className="px-5 py-3 text-zinc-600 dark:text-zinc-400">
-                          Full A-Level {r.grade} = {r.aLevelPoints}
-                          &nbsp;(the larger value counts if both are held in the same subject)
+                          A-Level {r.grade} = {a(r.grade)}
                         </td>
                       </tr>
                     ))}
@@ -262,39 +230,11 @@ export default function ALevelUcasPointsPage() {
               How A-Levels Compare to BTEC and IB UCAS Points
             </h2>
             <p className="mt-3 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              The bar chart below visualises a single A-Level sized unit, so you can directly
-              compare one A-Level grade, one BTEC Subsidiary Diploma grade letter and one IB
-              Higher Level grade number on the same 16–56 points scale.
+              Each bar is one grade in one subject. Grades on the same line are worth the same number
+              of UCAS points.
             </p>
-            <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
-              <ul role="list" className="space-y-5">
-                {[
-                  { label: "A-Level A*", bar: 100, points: 56, color: "from-indigo-500 to-violet-600" },
-                  { label: "BTEC Subsidiary D* / IB HL 7 / Adv Higher A", bar: 100, points: 56, color: "from-fuchsia-500 to-pink-600" },
-                  { label: "A-Level A / BTEC D / Adv Higher B / IB HL 6", bar: 85, points: 48, color: "from-indigo-500 to-blue-600" },
-                  { label: "A-Level B / Adv Higher C", bar: 71, points: 40, color: "from-sky-500 to-blue-600" },
-                  { label: "A-Level C / BTEC M / IB HL 5 / Adv Higher D", bar: 57, points: 32, color: "from-emerald-500 to-teal-600" },
-                  { label: "A-Level D / IB HL 4", bar: 42, points: 24, color: "from-amber-500 to-orange-600" },
-                  { label: "A-Level E / BTEC P / EPQ C", bar: 28, points: 16, color: "from-rose-500 to-red-600" },
-                ].map((row) => (
-                  <li key={row.label}>
-                    <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                      <span>{row.label}</span>
-                      <span className="tabular-nums">{row.points} pts</span>
-                    </div>
-                    <div
-                      aria-hidden
-                      className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
-                    >
-                      <div
-                        className={`h-full rounded-full bg-gradient-to-r ${row.color}`}
-                        style={{ width: `${row.bar}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ValueBars rows={valueBars(A_LEVEL_SIZED)} />
+            <UniversitiesDecideNote />
           </section>
 
           {/* Rules & Gotchas */}
@@ -306,15 +246,12 @@ export default function ALevelUcasPointsPage() {
               A-Level Tariff Rules and Common Counting Gotchas
             </h2>
             <h3 className="mt-6 text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-              Why was the 2017 A-Level Tariff reform introduced?
+              What changed in the UCAS Tariff for 2017 entry?
             </h3>
             <p className="mt-2 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              Before September 2017 UCAS used a much larger numeric scale where an A-Level A* was
-              worth 140 points and AAA equalled 360 points. That old scale is now retired. In the
-              2017 reform every qualification was rescaled proportionally down so A* became 56
-              points, with all other grades following step-by-step 8-point intervals (56, 48, 40,
-              32, 24, 16). All 2025 and 2026 entry uses the compressed 2017 reform scale, so
-              never mix figures from the two scales — it will massively inflate your total.
+              Before 2017 entry UCAS used a much larger scale. The current Tariff gave every
+              qualification new, lower values, and an A* at A-Level is now {a("A*")} points. Never mix
+              figures from the two scales, because the old ones will inflate your total.
             </p>
             <h3 className="mt-8 text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
               Which A-Level combinations cannot be double-counted?
@@ -322,27 +259,16 @@ export default function ALevelUcasPointsPage() {
             <ul role="list" className="mt-3 space-y-2.5 pl-6 text-base leading-7 text-zinc-700 dark:text-zinc-300">
               <li className="relative">
                 <span aria-hidden className="absolute -left-6 top-2 h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400" />
-                <strong className="text-zinc-900 dark:text-zinc-50">Same subject AS + full A-Level:</strong> UCAS takes the larger value only. If AS Maths B (16) becomes full A-Level Maths B (40), only the 40-point result counts — not both added together.
+                <strong className="text-zinc-900 dark:text-zinc-50">Same subject AS + full A-Level:</strong> only the higher value counts. With AS Maths B ({as("B")}) and A-Level Maths B ({a("B")}), you count {a("B")} points, not both added together.
               </li>
-              <li className="relative">
-                <span aria-hidden className="absolute -left-6 top-2 h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400" />
-                <strong className="text-zinc-900 dark:text-zinc-50">Certificate of Financial Studies (CeFS) / similar Level 2/3 overlaps:</strong> A few legacy qualifications share units with Level 2 certificates — UCAS lists prohibited combinations in the full Tariff guide, and the university holds the final decision.
-              </li>
-              <li className="relative">
-                <span aria-hidden className="absolute -left-6 top-2 h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400" />
-                <strong className="text-zinc-900 dark:text-zinc-50">Creative / performing arts graded unit awards:</strong> Graded music and LAMDA certificates do have Tariff values, but Russell Group and high-tariff courses frequently exclude them from counting towards a formal offer even though they are tariffed by UCAS.
-              </li>
-            </ul>
+              </ul>
             <h3 className="mt-8 text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
               Do universities count every A-Level result or only the best three?
             </h3>
             <p className="mt-2 text-base leading-7 text-zinc-700 dark:text-zinc-300">
-              Most UK universities count your best three A-Level results as the core academic
-              baseline. A fourth A-Level, an EPQ, Core Maths, a fourth AS (in a different
-              subject) or a graded music qualification may or may not be accepted as additional
-              contribution. A high Tariff total alone never guarantees an offer — subject-specific
-              requirements (for example A-Level Chemistry at grade A for medicine) usually
-              override a raw points total.
+              That is up to each university. Many offers are based on three A-Levels, and a fourth
+              A-Level, an EPQ or Core Maths may or may not count as well. A high Tariff total never
+              guarantees an offer, because courses can also ask for certain subjects and grades.
             </p>
           </section>
 
@@ -391,8 +317,7 @@ export default function ALevelUcasPointsPage() {
                   BTEC UCAS Points Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  BTEC Extended, Diploma, Subsidiary and Certificate sizes — grade-for-grade
-                  comparisons against A-Levels.
+                  Points for every BTEC National size, compared with A-Levels.
                 </p>
               </Link>
               <Link
@@ -417,8 +342,7 @@ export default function ALevelUcasPointsPage() {
                   Access to HE &amp; EPQ UCAS Points Guide
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-                  45-unit Access to HE Diploma combinations and EPQ / Welsh Bacc Advanced Skills
-                  Challenge Certificate.
+                  Access to HE Diploma credit combinations, EPQ and the Welsh Bacc Advanced Skills Challenge Certificate.
                 </p>
               </Link>
             </div>

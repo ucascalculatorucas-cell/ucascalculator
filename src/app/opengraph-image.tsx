@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { CURRENT_CYCLE } from "@/data/tariff";
 
 export const alt =
   "UCAS Calculator — free UCAS Tariff points calculator and grade guides";
@@ -73,8 +74,7 @@ export default function OpenGraphImage() {
               maxWidth: 900,
             }}
           >
-            A-Level, BTEC, IB, Scottish Highers, T-Levels, Access and EPQ —
-            official 2025/26 values
+            {`A-Level, BTEC, IB, Scottish Highers, T-Levels, Access and EPQ. ${CURRENT_CYCLE}`}
           </div>
         </div>
 

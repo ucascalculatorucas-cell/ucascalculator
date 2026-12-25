@@ -1,6 +1,7 @@
 ﻿import type { MetadataRoute } from "next";
+import { isBlogLive } from "@/lib/blog";
 import { absoluteUrl } from "@/lib/site";
-import { client, isSanityConfigured } from "@/sanity/lib/client";
+import { client } from "@/sanity/lib/client";
 import { POST_SLUGS_QUERY } from "@/sanity/lib/queries";
 
 const LASTMOD = new Date("2026-08-21T12:00:00.000Z").toISOString();
@@ -19,7 +20,6 @@ const STATIC_PATHS: {
   { path: "/t-level-ucas-points", changeFrequency: "weekly", priority: 0.9 },
   { path: "/scottish-highers-ucas-points", changeFrequency: "weekly", priority: 0.85 },
   { path: "/access-epq-ucas-points", changeFrequency: "weekly", priority: 0.85 },
-  { path: "/blogs", changeFrequency: "weekly", priority: 0.85 },
   { path: "/about-us", changeFrequency: "yearly", priority: 0.4 },
   { path: "/contact-us", changeFrequency: "yearly", priority: 0.4 },
   { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3 },
@@ -38,15 +38,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   let blogEntries: MetadataRoute.Sitemap = [];
-  if (isSanityConfigured) {
+  if (await isBlogLive()) {
     try {
       const posts = await client.fetch<{ slug: string }[]>(POST_SLUGS_QUERY);
-      blogEntries = posts.map((post) => ({
+      const index = {
+        url: absoluteUrl("/blogs"),
+        lastModified: LASTMOD,
+        changeFrequency: "weekly" as const,
+        priority: 0.85,
+      };
+      blogEntries = [index, ...posts.map((post) => ({
         url: absoluteUrl(`/blogs/${post.slug}`),
         lastModified: LASTMOD,
         changeFrequency: "monthly" as const,
         priority: 0.7,
-      }));
+      }))];
     } catch {
       // Sanity unavailable during build — skip blog URLs
     }

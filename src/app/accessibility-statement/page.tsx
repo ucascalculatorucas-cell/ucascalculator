@@ -1,20 +1,7 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/pageMeta";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Accessibility Statement | Our WCAG 2.2 AA Commitment",
-  description:
-    "Our WCAG 2.2 AA accessibility commitment for the UCAS Tariff calculator and guides, known limitations, and how to report barriers so we can improve the site.",
-  metadataBase: new URL("https://ucascalculator.com"),
-  alternates: { canonical: "/accessibility-statement" },
-  ...socialMetadata({
-    title: "Accessibility Statement | Our WCAG 2.2 AA Commitment",
-    description:
-      "Our WCAG 2.2 AA accessibility commitment for the UCAS Tariff calculator and guides, known limitations, and how to report barriers so we can improve the site.",
-    path: "/accessibility-statement",
-  }),
-};
+export const metadata = pageMetadata("/accessibility-statement");
 
 const LAST_UPDATED = "21 August 2026";
 

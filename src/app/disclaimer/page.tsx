@@ -1,22 +1,10 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/seo";
+import { TARIFF_TABLES_NAME } from "@/data/tariff";
+import { pageMetadata } from "@/lib/pageMeta";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Disclaimer | Independent Site Not Affiliated With UCAS",
-  description:
-    "This calculator is independent and not affiliated with UCAS. Always verify Tariff figures with UCAS and your chosen universities before you apply for a course.",
-  metadataBase: new URL("https://ucascalculator.com"),
-  alternates: { canonical: "/disclaimer" },
-  ...socialMetadata({
-    title: "Disclaimer | Independent Site Not Affiliated With UCAS",
-    description:
-      "This calculator is independent and not affiliated with UCAS. Always verify Tariff figures with UCAS and your chosen universities before you apply for a course.",
-    path: "/disclaimer",
-  }),
-};
+export const metadata = pageMetadata("/disclaimer");
 
-const LAST_UPDATED = "21 August 2026";
+const LAST_UPDATED = "25 December 2026";
 
 export default function DisclaimerPage() {
   return (
@@ -26,7 +14,7 @@ export default function DisclaimerPage() {
           Legal · Disclaimer
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50">
-          Disclaimer &amp; UCAS Notice
+          Disclaimer and UCAS Notice
         </h1>
         <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
           Last updated: {LAST_UPDATED}
@@ -63,9 +51,8 @@ export default function DisclaimerPage() {
               2. Tariff Figures Basis
             </h2>
             <p className="mt-3">
-              All UCAS Tariff point values published on this Website are taken from the{" "}
-              <em>UCAS Tariff Tables published for 2017 reform qualifications and in use for
-              2025/2026 entry cycles</em>. We take great care to cross-check every number
+              All UCAS Tariff point values published on this Website are checked against the{" "}
+              <em>UCAS {TARIFF_TABLES_NAME}</em>. We take great care to cross-check every number
               against the publicly-published UCAS table; however, figures can be changed by
               UCAS at any time without notice and we cannot guarantee that every value
               displayed here is the most recent.

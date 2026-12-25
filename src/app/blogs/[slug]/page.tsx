@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { PortableText } from "next-sanity";
 import { BlogAuthorCard } from "@/components/BlogAuthorCard";
 import { buildArticleJsonLd, buildPostMetadata } from "@/lib/blogSeo";
+import { isBlogLive } from "@/lib/blog";
 import { socialMetadata } from "@/lib/seo";
 import { formatBlogDate } from "@/lib/formatDate";
 import { client, isSanityConfigured } from "@/sanity/lib/client";
@@ -34,13 +35,13 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const params = await props.params;
   const notFoundMeta = {
-    title: "Blog Post Not Found | Browse More UCAS Advice Posts",
+    title: "Blog Post Not Found | UCASCalculator.com",
     description:
-      "The UCAS advice article you requested could not be found. Browse the blog for Tariff tips, Clearing guides and Results Day checklists for 2025/26 entry.",
+      "The UCAS advice article you requested could not be found. Use the UCAS points calculator and grade guides instead.",
     ...socialMetadata({
-      title: "Blog Post Not Found | Browse More UCAS Advice Posts",
+      title: "Blog Post Not Found | UCASCalculator.com",
       description:
-        "The UCAS advice article you requested could not be found. Browse the blog for Tariff tips, Clearing guides and Results Day checklists for 2025/26 entry.",
+        "The UCAS advice article you requested could not be found. Use the UCAS points calculator and grade guides instead.",
       path: `/blogs/${params.slug}`,
     }),
   };
@@ -58,7 +59,7 @@ export async function generateMetadata(
     return notFoundMeta;
   }
 
-  return buildPostMetadata(post, params.slug);
+  return buildPostMetadata(post, params.slug, await isBlogLive());
 }
 
 export default async function BlogSlugPage(props: BlogSlugPageProps) {

@@ -2,9 +2,12 @@
   "name": "ucascalculator",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.6"
+  },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run test:tariff && next build",
     "start": "next start",
     "lint": "eslint",
     "sanity": "sanity",
